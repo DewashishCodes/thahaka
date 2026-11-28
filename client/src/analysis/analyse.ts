@@ -56,36 +56,18 @@ export async function analyseAudio(
   };
 }
 
-const running = new Map<string, Promise<void>>();
-
-/** Runs laugh analysis for a recorded set and stores Analysis + Laugh rows. Status: analysing -> ready (or error). */
-export function analyseSet(setId: string, onProgress?: (fraction: number) => void): Promise<void> {
-  const existing = running.get(setId);
-  if (existing) return existing;
-  const job = (async () => {
-    const set = await db.sets.get(setId);
-    const blob = await loadSetAudio(setId);
-    if (!set || !blob) throw new Error('Set has no audio');
-    await db.sets.update(setId, { status: 'analysing' });
-    try {
-      const a = await analyseAudio(blob, set.roomBaselineDb, onProgress);
-      const events = buildLaughEvents(a.frames, a.baselineDb, { ...DEFAULT_LAUGH_PARAMS, detector: a.detector });
-      const laughs: Laugh[] = events.map((e, i) => ({ id: `${setId}-l${i + 1}`, setId, ...e, confirmed: null }));
-      await db.transaction('rw', [db.sets, db.laughs, db.analyses], async () => {
-        await db.laughs.where('setId').equals(setId).delete();
-        await db.laughs.bulkAdd(laughs);
-        await db.analyses.put({ ...a, setId, analysedAt: Date.now() });
-        await db.sets.update(setId, {
-          status: 'ready',
-          durationSec: a.durationSec,
-          roomBaselineDb: a.baselineDb,
-        });
-      });
-    } catch (err) {
-      await db.sets.update(setId, { status: 'error' });
-      throw err;
-    }
-  })().finally(() => running.delete(setId));
-  running.set(setId, job);
-  return job;
+/** Finds laughs in a recorded set and stores Analysis + Laugh rows. The pipeline owns the set's status. */
+export async function analyseLaughs(setId: string, onProgress?: (fraction: number) => void): Promise<void> {
+  const set = await db.sets.get(setId);
+  const blob = await loadSetAudio(setId);
+  if (!set || !blob) throw new Error('Set has no audio');
+  const a = await analyseAudio(blob, set.roomBaselineDb, onProgress);
+  const events = buildLaughEvents(a.frames, a.baselineDb, { ...DEFAULT_LAUGH_PARAMS, detector: a.detector });
+  const laughs: Laugh[] = events.map((e, i) => ({ id: `${setId}-l${i + 1}`, setId, ...e, confirmed: null }));
+  await db.transaction('rw', [db.sets, db.laughs, db.analyses], async () => {
+    await db.laughs.where('setId').equals(setId).delete();
+    await db.laughs.bulkAdd(laughs);
+    await db.analyses.put({ ...a, setId, analysedAt: Date.now() });
+    await db.sets.update(setId, { durationSec: a.durationSec, roomBaselineDb: a.baselineDb });
+  });
 }

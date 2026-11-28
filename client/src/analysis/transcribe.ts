@@ -80,11 +80,12 @@ export async function transcribeChunks(
   return results;
 }
 
-/** Vocabulary hint for providers: venue, area and the user's fixed words (PRD §7.5). Joke titles join in Phase 4. */
+/** Vocabulary hint for providers (PRD §7.5): venue, area, the user's fixed words and titles of jokes from earlier sets. */
 export async function setVocab(setId: string): Promise<string[]> {
   const set = await db.sets.get(setId);
   const words = (await db.vocab.toArray()).map((v) => v.term);
-  return [...new Set([set?.venue, set?.area, ...words].filter((t): t is string => !!t?.trim()))];
+  const titles = (await db.jokes.filter((j) => j.setId !== setId && j.setId !== 'demo').toArray()).map((j) => j.title);
+  return [...new Set([set?.venue, set?.area, ...words, ...titles].filter((t): t is string => !!t?.trim()))];
 }
 
 /**
