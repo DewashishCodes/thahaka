@@ -79,6 +79,8 @@ export interface Vocab {
 
 /** Shape of client/public/demo/demo-set.json (PRD §13). */
 export interface DemoBundle {
+  /** Bump when the bundle changes so browsers re-seed it. */
+  version: string;
   /** Shown on the demo card, e.g. "Sample data" or a performer credit. */
   label: string;
   set: ComedySet;
