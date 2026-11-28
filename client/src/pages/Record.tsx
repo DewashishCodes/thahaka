@@ -7,6 +7,7 @@ import { beep, closeMic, micErrorKind, openMic, watchLevels, type MicError } fro
 import { startChunkRecorder, type ChunkRecorder } from '../audio/recorder';
 import { holdWakeLock } from '../audio/wakeLock';
 import { LevelBar } from '../components/LevelBar';
+import { MicHelp } from '../components/MicHelp';
 import { RoomCheck } from '../components/RoomCheck';
 import { db } from '../db';
 import { createSet, finishSet } from '../sets';
@@ -126,7 +127,7 @@ export function Record() {
     case 'opening':
       return <p className="py-12 text-center text-muted">{S.micOpening}</p>;
     case 'error':
-      return <p className="py-12 text-center text-dead">{phase.kind}</p>;
+      return <MicHelp kind={phase.kind} />;
     case 'check':
       return <RoomCheck stream={stream.current!} onStart={onStart} />;
     case 'countdown':
