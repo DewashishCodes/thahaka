@@ -154,3 +154,52 @@ ffdf3c7 feat(lab): laugh plot with scores, thresholds and event bars
 89b203f feat(set): auto-analyse after stop and show laugh bars
 (+ docs(walkthrough): phase 2)
 ```
+
+## Phase 3: Transcription (Hinglish bake-off)  (tag: phase-3, Sat 28 Nov 2026 22:15 IST)
+
+### What's new
+- **Transcript on every set.** After laughs are found, the set page shows "Transcribe ho raha hai…", then a transcript timeline above the laugh bars. It's Roman by default, with an **Original script** toggle and tap-a-line-to-seek. Failed chunks show "(untranscribed)" and the rest still render.
+- **No key → "Transcript unavailable (key not set)"**, and laughs still show.
+- **Chunker** (`shared/chunker.ts`): every laugh start is a cut, so a punchline never shares a chunk with its laugh. Between laughs, chunks are ≤ 28 s and cut at the latest pause, and chunks that are > 70% laughter or silence are skipped (not sent, not billed).
+- **Server `POST /api/transcribe`:** three provider adapters, each verified against the live docs (28 Nov 2026):
+  - **Bodhan** `indic-transcribe` (hi). Its Devanagari output is turned Roman by Bodhan `/transliterate` (`script: roman`; never translated). The docs list no vocabulary field.
+  - **Sarvam** `saaras:v4` in `translit` mode, which gives Roman output directly, with vocabulary sent as `keyterms`. *The PRD said v3, but the docs now call v3 legacy.*
+  - **Groq** `whisper-large-v3`, `verbose_json`, with a Roman-Hinglish prompt plus vocabulary.
+  - The endpoint returns 503 `key_not_set` with no key. A 429 passes through with `Retry-After`, and so do 5xx/timeouts (as 502). A rejected key is a 502 *without* Retry-After, so it isn't retried.
+- **Client queue:** 2 chunks at a time, retrying only on Retry-After (max 3). Each chunk is a 16 kHz mono PCM16 WAV from a library-free encoder.
+- **Lab → Compare providers:** the first 2 minutes of a set through every keyed provider, side by side, with time and a ₹ estimate.
+- `npm start` now reads `.env` from the repo root (Node's built-in loader), so keys work without Docker.
+
+### Try it yourself
+1. Put keys in `.env` (see `.env.example`), then `npm run build && npm start`.
+2. Record a set and STOP. You'll see laughs, then the transcript. Tap a line and the audio jumps there.
+3. `/lab` → **Compare providers** → pick the set and read the three columns. Set `STT_PROVIDER` to the one that reads most like you.
+
+### Numbers
+- 66 unit tests (18 new server tests with mocked fetch covering request shapes, retry semantics and the route end to end; 9 chunker; 3 cost; 1 WAV).
+- Browser E2E with the provider faked inside the browser (CDP Fetch interception): a 429 is retried after 1 s, a 502 with no Retry-After becomes "(untranscribed)", Roman and original both render, tapping seeks, and chunks were 27.1, 17.5 and 16.5 s (all ≤ 28). With no keys, "Transcript unavailable (key not set)" shows next to the laugh bars. The Compare tab gave Bodhan + Groq columns with ₹ estimates, and "key not set" for Sarvam.
+- Live check: the endpoint reached Groq, which **rejected the `GROQ_API_KEY` in the dev shell (401 Invalid API Key)**. It was passed through as non-retryable, as designed.
+
+### Known limits / next
+- **⚠ Acceptance still open (needs working keys + a real set):** "5-min set transcribes in ≤ 45 s with only Bodhan", readable Roman text, and **the user picks the default** in the Compare tab. `STT_PROVIDER` stays `bodhan` until then. No provider has been called successfully yet.
+- No provider returns per-word confidence, so the PRD's grey low-confidence words have no data source yet. Sarvam and Groq can return word *timestamps*, which aren't used.
+- Groq: the `language` field is left unset (auto-detect) and the Roman prompt nudges the script; check in the bake-off. For Phase 4: Groq's deprecations page says the Llama chat models shut down on 16 Aug 2026 (replacements `openai/gpt-oss-20b/120b`), so the LLM model id must be checked live then.
+- Chunk audio is decoded again from the recording (≈1 s on a 7-min set) rather than cached.
+- Docker still not run (see Phase 0).
+
+### Commits in this phase
+```
+2712fb4 feat(shared): pause and laugh aware chunker
+dcc9b2d test(shared): chunker limits and skipping
+7b419c9 feat(audio): wav pcm16 encoder
+3e1e15d feat(server): stt provider interface
+25fc5fc feat(server): bodhan stt adapter and transliteration to roman
+fd909c7 feat(server): sarvam stt adapter
+17ec3dc feat(server): groq whisper adapter with hinglish prompt
+9156c63 feat(server): transcribe endpoint with key_not_set and 429 passthrough
+e3f19d9 test(server): provider adapters with mocked fetch
+0d1b942 feat(client): transcription queue with retry-after
+d4a7220 feat(set): transcript timeline and script toggle
+3d819fc feat(lab): side-by-side provider comparison
+(+ docs(walkthrough): phase 3)
+```

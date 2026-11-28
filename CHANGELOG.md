@@ -2,6 +2,21 @@
 
 All notable changes, one section per phase. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [phase-3] — 2026-11-28
+
+### Added
+- `shared/chunker.ts`: laugh-start cuts, ≤ 28 s chunks at pauses, skips chunks > 70% laughter/silence.
+- 16 kHz mono PCM16 WAV encoder (no library).
+- Server STT providers verified against the live docs: Bodhan `indic-transcribe` + `/transliterate` to Roman, Sarvam `saaras:v4` translit with keyterms, Groq `whisper-large-v3` with a Hinglish prompt.
+- `POST /api/transcribe`: WAV validation, 503 `key_not_set`, 429/5xx passthrough with Retry-After, non-retryable errors without it.
+- Client queue (concurrency 2, Retry-After retries, max 3); untranscribed/skipped segments stored.
+- Set page transcript timeline: Roman by default, original-script toggle, tap to seek, "Transcript unavailable (key not set)".
+- Lab → Compare providers: first 2 minutes through every keyed provider, with time and ₹ estimate.
+- `npm start` loads a repo-root `.env` if present.
+
+### Changed
+- Sarvam model is `saaras:v4` (the PRD named v3; the docs now mark v3 legacy).
+
 ## [phase-2] — 2026-11-28
 
 ### Added

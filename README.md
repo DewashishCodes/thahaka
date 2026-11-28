@@ -39,7 +39,7 @@ npm test           # vitest
 cp .env.example .env   # then fill in the keys you have and restart
 ```
 
-`npm start` doesn't read `.env` itself: export the variables in your shell, or use Docker, which reads `.env` automatically.
+`npm start` reads `.env` from the repo root if it exists. Docker passes the same variables through `docker-compose.yml`.
 
 | Variable | Default | What it does |
 |---|---|---|
@@ -54,6 +54,18 @@ cp .env.example .env   # then fill in the keys you have and restart
 | `TRANSLITERATE` | `true` | Convert Devanagari transcripts to Roman script |
 
 `GET /api/health` shows which providers are configured (never the keys).
+
+## Transcription
+
+Sets are cut into ≤ 28 s chunks at pauses and laugh starts, and chunks that are mostly laughter or silence are skipped. The rest are sent through the server (keys never reach the browser) to the provider in `STT_PROVIDER`:
+
+| Provider | Model | Notes |
+|---|---|---|
+| Bodhan | `indic-transcribe` (hi) | Devanagari output → Roman via Bodhan transliteration |
+| Sarvam | `saaras:v4`, `translit` mode | Roman output directly; vocabulary as keyterms |
+| Groq | `whisper-large-v3` | Roman-Hinglish prompt plus vocabulary |
+
+Compare them on your own set in **Lab → Compare providers**. With no key, the report still shows laughs, and the transcript reads "Transcript unavailable (key not set)".
 
 ## Laugh detection
 
