@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
+import { useNavigate } from 'react-router';
 import { buildLaughEvents, DEFAULT_LAUGH_PARAMS, precisionRecall, strengthOf, type LaughParams } from '@thahaka/shared/laughs';
 import { mmss } from '@thahaka/shared/strings';
 import { analyseAudio, type AudioAnalysis } from '../analysis/analyse';
@@ -7,9 +8,10 @@ import { fixDuration } from '../audio/fixDuration';
 import { CompareProviders } from '../components/CompareProviders';
 import { LaughPlot, type Span } from '../components/LaughPlot';
 import { db } from '../db';
-import { loadSetAudio } from '../sets';
+import { createSetFromFile, loadSetAudio } from '../sets';
 
-type Source = { name: string; blob: Blob; baseline: number | null };
+/** fromFile: an upload that isn't a set yet (it can be saved as one). */
+type Source = { name: string; blob: Blob; baseline: number | null; fromFile?: boolean };
 
 const SLIDERS: { key: keyof LaughParams; label: string; min: number; max: number; step: number; unit?: string }[] = [
   { key: 'laughScoreMin', label: 'Laugh score', min: 0.2, max: 0.95, step: 0.05 },
@@ -47,6 +49,7 @@ export function Lab() {
 
 /** Tune laugh thresholds on real recordings against hand labels. */
 function LaughsTab() {
+  const navigate = useNavigate();
   const sets = useLiveQuery(() => db.sets.filter((s) => !s.isDemo && s.status !== 'recording').reverse().sortBy('createdAt'));
   const [source, setSource] = useState<Source | null>(null);
   const [analysis, setAnalysis] = useState<AudioAnalysis | null>(null);
@@ -145,7 +148,7 @@ function LaughsTab() {
             accept="audio/*,video/*"
             onChange={(e) => {
               const f = e.target.files?.[0];
-              if (f) void run({ name: f.name, blob: f, baseline: null });
+              if (f) void run({ name: f.name, blob: f, baseline: null, fromFile: true });
             }}
           />
         </label>
@@ -183,6 +186,15 @@ function LaughsTab() {
             {(analysis.tookMs / 1000).toFixed(1)} s · <b>{events.length}</b> laughs (
             {events.filter((e) => e.uncertain).length} uncertain)
           </p>
+          {source?.fromFile && (
+            <button
+              type="button"
+              onClick={async () => navigate(`/set/${await createSetFromFile(source.blob, analysis.durationSec)}`)}
+              className="self-start rounded-lg bg-haldi px-3 py-2 text-sm font-semibold text-ink"
+            >
+              Save as a set (full report)
+            </button>
+          )}
 
           <LaughPlot
             durationSec={analysis.durationSec}

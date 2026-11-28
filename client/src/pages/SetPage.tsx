@@ -12,7 +12,7 @@ import { RoomChip } from '../components/RoomCheck';
 import { Transcript } from '../components/Transcript';
 import { db } from '../db';
 import { fetchHealth } from '../health';
-import { loadSetAudio } from '../sets';
+import { exportSetForDemo, loadSetAudio } from '../sets';
 
 /** PRD Step 5 (analysis progress) and Step 7 (the report). */
 export function SetPage() {
@@ -172,6 +172,22 @@ export function SetPage() {
           ))}
         </section>
       )}
+
+      {!set.isDemo && set.status === 'ready' && (
+        <button type="button" onClick={() => void exportDemo(id)} className="self-start text-xs text-muted underline">
+          Export for demo (consented sets only)
+        </button>
+      )}
     </article>
   );
+}
+
+/** Downloads <date>.thahaka.json for `npm run build:demo` (PRD §13). */
+async function exportDemo(id: string) {
+  const data = await exportSetForDemo(id);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
+  a.download = `set-${new Date(data.set.createdAt).toISOString().slice(0, 10)}.thahaka.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }

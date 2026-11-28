@@ -1,4 +1,4 @@
-import type { ComedySet } from '@thahaka/shared/types';
+import type { Analysis, ComedySet, Joke, Laugh, Segment } from '@thahaka/shared/types';
 import { db } from './db';
 
 /** Creates the Set row at START, status 'recording'. Baseline is NaN until measured (skipped room check). */
@@ -53,4 +53,43 @@ export async function loadSetAudio(id: string): Promise<Blob | null> {
     chunks.map((c) => c.blob),
     { type: chunks[0]!.blob.type || 'audio/webm' },
   );
+}
+
+/**
+ * Turns an uploaded recording (e.g. a phone voice memo of a set) into a set: one chunk holding the whole file,
+ * status 'pending' so the set page runs the full pipeline. No room check, so the first 10 s become the baseline.
+ */
+export async function createSetFromFile(file: Blob, durationSec: number): Promise<string> {
+  const id = crypto.randomUUID();
+  await db.transaction('rw', db.sets, db.chunks, async () => {
+    await db.sets.add({ id, createdAt: Date.now(), languages: [], durationSec, roomBaselineDb: NaN, status: 'pending', isDemo: false });
+    await db.chunks.add({ setId: id, seq: 0, blob: file });
+  });
+  return id;
+}
+
+/** One JSON file with everything build-demo needs: the report rows plus the audio as base64. */
+export interface DemoExport {
+  set: ComedySet;
+  laughs: Laugh[];
+  segments: Segment[];
+  jokes: Joke[];
+  analysis?: Analysis;
+  audio: { mime: string; base64: string };
+}
+
+export async function exportSetForDemo(id: string): Promise<DemoExport> {
+  const [set, laughs, segments, jokes, analysis, blob] = await Promise.all([
+    db.sets.get(id),
+    db.laughs.where('setId').equals(id).toArray(),
+    db.segments.where('setId').equals(id).toArray(),
+    db.jokes.where('setId').equals(id).toArray(),
+    db.analyses.get(id),
+    loadSetAudio(id),
+  ]);
+  if (!set || !blob) throw new Error('Set has no audio');
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return { set, laughs, segments, jokes, analysis, audio: { mime: blob.type, base64: btoa(bin) } };
 }
