@@ -60,3 +60,55 @@ f32c3b1 chore: root build, start and dev scripts
 cf73769 docs: README quick start and env example
 (+ docs(walkthrough): phase 0)
 ```
+
+## Phase 1: Recorder and storage  (tag: phase-1, Sat 28 Nov 2026 21:35 IST)
+
+### What's new
+- **Record a set** is live. `/record` opens the mic with echo cancellation, noise suppression and auto-gain **off**, because they eat crowd laughter.
+- **Room check (10 s):** a live level bar and countdown, then a "Room: OK" (< −40 dBFS) or "Room: noisy" chip with the measured baseline. **Skip** uses the first 10 s of the set as the baseline instead.
+- **Record screen:** 3-2-1 beeps, then a dimmed full-screen view with a big timer, an energy-only laugh meter (RMS above baseline, smoothed) and a big STOP. A screen Wake Lock is held while recording.
+- **Banners:** "Phone door hai, paas rakho." (nothing reaches baseline + 6 dB in the first 30 s) and "Too loud, phone mic se door karo." (> 1% of samples past 0.99 over 5 s).
+- **Auto-stop** after 90 s with no speech-level audio.
+- **Never lose a set:** audio goes to IndexedDB every 5 s. After a refresh or crash, Home asks "Last set recover karein?" and rebuilds the recording from its chunks.
+- **Set page** `/set/:id`: an audio player (seeking works despite MediaRecorder's missing duration header), date, duration, status and the room chip.
+- **Mic denied / missing:** a full-screen explainer with Chrome laptop and Android steps, a retry button and a link to the demo set.
+
+### Try it yourself
+1. `npm run build && npm start`, then open http://localhost:3000 → **🎤 Record a set** → allow the mic.
+2. Stay quiet for the 10 s room check, press **START**, talk and laugh: the meter jumps. Shout to see the clipping banner.
+3. Press **STOP**. The set page opens and plays it back. It's also listed on Home under Past sets.
+4. Start another set, refresh after ~20 s, then go Home → **Haan, recover karo**.
+
+### Numbers (headless Chrome with a fake mic fed by generated WAVs, driven over CDP)
+- Room check on a −53 dBFS noise floor measured **−53.6 dBFS** → "Room: OK".
+- 17 s recording → 4 chunks in IndexedDB, playback duration 17.05 s.
+- Refresh at 20 s → recovered **15–20 s** of audio (at most one 5 s chunk lost).
+- Quiet room → too-far banner at 10 s, gone after 30 s, **auto-stop at 90.0 s**.
+- Full-scale square wave → clipping banner.
+- Unit tests: 19 passing (`shared/audio.test.ts` covers RMS→dBFS, clipping, the silence timer, the too-far rule and the skipped-baseline path).
+- Same record flow also passes under `npm run dev` (React StrictMode double-mount).
+
+### Known limits / next
+- **Not yet tested on a real mic or an Android phone.** All checks used Chrome's fake audio device. The phone needs HTTPS (a tunnel, or the Phase 7 live link).
+- **Docker still not run** (carried over from Phase 0): `docker compose up --build` with no `.env`, then a record → play round-trip inside the container.
+- Clipping detection samples about 2048 samples per 100 ms through an AnalyserNode, not every sample. That's enough to catch sustained shouting; a single click won't trip it.
+- Throttled background tabs sample levels about once a second, so the meter and banners lag while the tab is hidden. The recording itself is unaffected.
+- If the room check is skipped, the first 10 s of the set (usually the comedian talking) become the baseline, as the PRD specifies. That makes the too-far banner more likely.
+- Sets stop at status `pending`. Laugh analysis runs after STOP in Phase 2.
+
+### Commits in this phase
+```
+af7032a feat(shared): audio math helpers and level tracker
+bd99ef3 test(shared): rms, clipping, silence timer
+559e457 feat(recorder): request mic with processing disabled
+90cbb51 feat(recorder): mediarecorder 5s chunks to indexeddb
+b1445ce feat(room): 10s baseline measurement with ok/noisy chip and level bar
+1f18eed feat(record): countdown, timer and energy-only laugh meter
+36f5877 feat(record): wake lock while recording
+69561a2 feat(record): auto-stop after 90s silence, too-far and clipping banners
+0783a73 feat(set): playback page
+5f210ca feat(recovery): resume unfinished set from chunks
+2f27fe8 feat(ui): mic permission explainer
+e2affc3 fix(set): no 'not found' flash on demo while it seeds
+(+ docs(walkthrough): phase 1)
+```

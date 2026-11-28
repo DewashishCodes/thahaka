@@ -2,6 +2,21 @@
 
 All notable changes, one section per phase. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [phase-1] — 2026-11-28
+
+### Added
+- Recorder: mic opened with echo cancellation, noise suppression and AGC off; MediaRecorder (webm/opus) writes a chunk to IndexedDB every 5 s.
+- Room check: 10 s median-RMS baseline, "Room: OK / noisy" chip, live level bar, Skip (the first 10 s of the set become the baseline).
+- Record screen: 3-2-1 beep countdown, dimmed full-screen timer, energy-only laugh meter, STOP, screen Wake Lock.
+- Auto-stop after 90 s without speech-level audio; "Phone door hai" and "Too loud" banners.
+- Crash recovery: "Last set recover karein?" on Home rebuilds the set from its chunks.
+- Set page with playback (works around WebM's missing duration), date, duration, status and room chip.
+- Mic denied / missing / unsupported explainer, with the demo set still reachable.
+- `shared/audio.ts` (rmsDb, countClipped, median baseline, LevelTracker) with 12 unit tests.
+
+### Fixed
+- `/set/demo` no longer flashes "Set nahi mila" while the demo seeds on a first visit.
+
 ## [phase-0] — 2026-11-28
 
 ### Added
