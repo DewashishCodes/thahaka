@@ -1,0 +1,101 @@
+// UI and spoken strings. PRD §6 strings are copied exactly; the rest follow their tone.
+
+/** Seconds -> "m:ss" (e.g. 75 -> "1:15"). */
+export function mmss(sec: number): string {
+  const s = Math.max(0, Math.round(sec));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+
+export const S = {
+  appName: 'Thahaka',
+  appNameHi: 'ठहाका',
+
+  // Step 1: Home
+  recordSet: 'Record a set',
+  demoSet: 'Demo set',
+  sampleData: 'Sample data',
+  pastSets: 'Past sets',
+  noSetsYet: 'Abhi tak koi set nahi. Pehla set record karo!',
+  keyNotSet: 'key not set',
+  chipTranscription: 'Transcription',
+  chipJokes: 'Jokes AI',
+  chipVoice: 'Debrief voice',
+  browserVoice: 'browser',
+
+  // Step 2: Voice setup
+  setupConfirmTail: 'Phone ko stage ki taraf rakho.',
+  setupNotUnderstood: "Samjha nahi. Bolo jaise: 'Canvas, Bandra, 15 log, Hinglish'.",
+
+  // Step 3: Room check
+  roomOk: 'Room: OK',
+  roomNoisy: 'Room: noisy',
+
+  // Step 4: Record (banners)
+  phoneTooFar: 'Phone door hai, paas rakho.',
+  tooLoud: 'Too loud, phone mic se door karo.',
+
+  // Step 5: Analyse
+  stepLaughs: 'Laughs dhoondh rahe hain…',
+  stepTranscribe: 'Transcribe ho raha hai…',
+  stepJokes: 'Jokes alag kar rahe hain…',
+  stepDone: 'Done',
+  transcriptUnavailable: 'Transcript unavailable (key not set)',
+
+  // Step 6: Debrief
+  replay: '▶ Replay',
+  noDeadZone: 'Koi dead zone nahi, badhiya.',
+
+  // Step 7: Report
+  strength: { Chuckle: 'Chuckle', Laugh: 'Laugh', Big: 'Big' },
+  lowConfidence: 'Low confidence, small room',
+  notApplicable: 'n/a',
+
+  // Step 8: Voice edits
+  commandNotUnderstood: "Samjha nahi. Bolo jaise: 'joke 3 ka naam … rakho'.",
+  voiceNeedsChrome: 'Voice commands need Chrome',
+  undo: 'Undo',
+
+  // Step 9: Across nights
+  verdictStrong: 'Strong joke',
+  verdictWeak: 'Weak joke',
+  verdictRoom: 'Room-dependent',
+
+  // §8 failure handling
+  processingWhenOnline: 'Processing when online',
+  recoverPrompt: 'Last set recover karein?',
+} as const;
+
+/** Step 1 chip, e.g. "Transcription: Bodhan ✓" or "Transcription: key not set". */
+export function chip(label: string, provider: string | null): string {
+  return `${label}: ${provider ? `${provider} ✓` : S.keyNotSet}`;
+}
+
+/** Step 2, e.g. "Canvas, 15 log, Hinglish. Phone ko stage ki taraf rakho." Missing fields are skipped. */
+export function setupConfirm(venue?: string, crowdSize?: number, languages: string[] = []): string {
+  const parts = [venue, crowdSize ? `${crowdSize} log` : undefined, languages.join(', ') || undefined];
+  const head = parts.filter(Boolean).join(', ');
+  return head ? `${head}. ${S.setupConfirmTail}` : S.setupConfirmTail;
+}
+
+/** Step 6 dead-zone line. */
+export function deadZoneLine(zone: { start: number; duration: number } | null): string {
+  return zone ? `Dead zone ${mmss(zone.start)} pe, ${Math.round(zone.duration)} seconds bina laugh.` : S.noDeadZone;
+}
+
+/** Step 6 debrief template. */
+export function debrief(p: {
+  jokes: number;
+  lpm: number;
+  bestTitle: string;
+  bestDur: number;
+  deadZone: { start: number; duration: number } | null;
+}): string {
+  return `${p.jokes} jokes, ${p.lpm.toFixed(1)} laughs per minute. Sabse bada laugh: ${p.bestTitle}, ${Math.round(p.bestDur)} seconds. ${deadZoneLine(p.deadZone)}`;
+}
+
+/** Step 8 destructive-action confirmations. */
+export const confirmMerge = (a: number, b: number) => `Joke ${a} aur ${b} merge karun? Haan ya nahi?`;
+export const confirmDelete = (n: number) => `Joke ${n} hata dun? Haan ya nahi?`;
+
+/** §7.3 fallback title when there is no transcript. */
+export const untitledJoke = (n: number, startSec: number) => `Joke ${n} (${mmss(startSec)})`;
