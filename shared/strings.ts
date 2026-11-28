@@ -29,10 +29,32 @@ export const S = {
   // Step 3: Room check
   roomOk: 'Room: OK',
   roomNoisy: 'Room: noisy',
+  roomChecking: 'Room check… 10 seconds chup raho',
+  skip: 'Skip',
+  micOpening: 'Mic khol rahe hain…',
 
-  // Step 4: Record (banners)
+  // Step 4: Record
+  start: 'START',
+  stop: 'STOP',
+  saving: 'Save ho raha hai…',
   phoneTooFar: 'Phone door hai, paas rakho.',
   tooLoud: 'Too loud, phone mic se door karo.',
+
+  // §8 Mic permission denied
+  micDeniedTitle: 'Mic ki permission chahiye',
+  micDeniedBody: 'Set sunne ke liye Thahaka ko mic chahiye. Recording aapke browser mein hi save hoti hai.',
+  micStepsDesktop: ['Address bar mein site icon (🔒 ya ⚙) dabao', 'Microphone → Allow', 'Page reload karo'],
+  micStepsAndroid: ['Chrome ⋮ menu → Settings → Site settings → Microphone', 'Is site ko Allow karo', 'Wapas aao aur reload karo'],
+  micNotFound: 'Koi mic nahi mila. Mic lagao ya headphones nikaalo, phir reload karo.',
+  micUnsupported: 'Is browser mein recording nahi chalegi. Chrome use karo.',
+  micOtherError: 'Mic nahi khula. Doosre apps mein mic band karo aur dobara try karo.',
+  tryAgain: 'Dobara try karo',
+  openDemo: 'Tab tak Demo set dekho',
+
+  // Set page (Phase 1)
+  setNotFound: 'Set nahi mila.',
+  analysisSoon: 'Analysis coming in Phase 2',
+  demoReportSoon: 'Full demo report coming in Phase 4',
 
   // Step 5: Analyse
   stepLaughs: 'Laughs dhoondh rahe hain…',
@@ -63,6 +85,8 @@ export const S = {
   // §8 failure handling
   processingWhenOnline: 'Processing when online',
   recoverPrompt: 'Last set recover karein?',
+  recoverYes: 'Haan, recover karo',
+  recoverNo: 'Nahi, delete karo',
 } as const;
 
 /** Step 1 chip, e.g. "Transcription: Bodhan ✓" or "Transcription: key not set". */
