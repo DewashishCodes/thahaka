@@ -112,3 +112,45 @@ b1445ce feat(room): 10s baseline measurement with ok/noisy chip and level bar
 e2affc3 fix(set): no 'not found' flash on demo while it seeds
 (+ docs(walkthrough): phase 1)
 ```
+
+## Phase 2: Laughter detection  (tag: phase-2, Sat 28 Nov 2026 21:55 IST)
+
+### What's new
+- **YAMNet runs in the browser.** Google's TF.js model (15.4 MB) is vendored in `client/public/models/yamnet/` by `scripts/fetch-yamnet.sh`, so there's no runtime download and it works offline. Classes are looked up by display name from the bundled class map.
+- **Auto-analysis after STOP:** the set page shows "Laughs dhoondh rahe hain…" with a progress bar, then laugh bars over the waveform (width = duration, height = peak dB above room, dotted = uncertain, green = applause), plus a laugh list with strength (Chuckle / Laugh / Big). Tap anywhere to play from there.
+- **PRD §7.1 rules in `shared/laughs.ts`:** laugh ≥ 0.6, uncertain 0.4–0.6, applause ≥ 0.5, all gated at baseline + 6 dB. Frames merge when < 0.5 s apart, short events drop, and uncertain/applause go by majority.
+- **Lab (`/lab`, footer link):** upload any audio file or pick a recorded set. It shows the laugh-score line, threshold lines and event bars, with live sliders (score, uncertain band, dB gate, merge gap, min duration, energy gate, baseline), zoom, and a label mode (hold a button while the crowd laughs) that gives precision and recall. Labels can be exported and imported as JSON, and a config snippet is printed for `shared/config.ts`.
+- **Fallback:** `LAUGHS.detector = 'energy'` in config, plus an automatic switch to energy-only if the model can't load. Energy events are always marked uncertain, for voice confirmation in Phase 5.
+- TF.js (~790 kB) is lazy-loaded only on `/lab` and when a set needs analysing. Home stays at 387 kB.
+
+### Try it yourself
+1. `npm run build && npm start`, then record a set. When you press STOP, the set page analyses it and draws the laugh bars.
+2. Open `/lab`, upload a recording, drag the sliders and watch the bars change. Tick **Label mode**, play the audio, hold the green button during each real laugh, and read the precision and recall.
+
+### Numbers (headless Chrome, WebGL backend)
+- **7-minute clip analysed in 28.6 s** (target ≤ 30 s). A 60 s clip takes 13–25 s, mostly one-off model load and warm-up.
+- Model sanity check on generated audio: Speech scores **0.99** on SAPI speech and **0.01** on room noise. A SAPI "ha ha ha" reads as speech (0.60), not laughter, and synthetic claps score ≈ 0 for applause, so **0 laughs** is the correct result for synthetic audio.
+- Model blocked → energy fallback analysed 60 s in 0.7 s and found all 4 loud stretches, each marked uncertain.
+- 38 unit tests (19 new in `shared/laughs.test.ts`, run against the real class map).
+
+### Known limits / next
+- **⚠ The acceptance check is still open: recall/precision ≥ 80% on a real consented open-mic recording.** No real laughter recording exists in the repo yet. The thresholds in `shared/config.ts` are still the PRD defaults, untuned. Once a recording exists: open `/lab` → upload → Label mode → tune → paste the snippet into config → note the scores here. *Decision point (PLAN): if recall stays < 60%, switch the default to `energy`.*
+- Timings came from headless Chrome. A phone's WebGL may be slower; check on Android with the first real set.
+- Laugh event extents use whole YAMNet frames (0.96 s), so a single-frame laugh reads as 0.96 s (Chuckle), and ends can run up to ~0.5 s long.
+- The demo set has no audio yet, so its page shows bars without a waveform until Phase 4's real demo.
+- Docker still not run (see Phase 0).
+
+### Commits in this phase
+```
+07399bf chore(scripts): fetch yamnet tfjs model
+53c1c11 chore(models): vendor yamnet model and class map
+3b2260a feat(shared): laugh frame classification, merging, strength and applause
+aa2d33b test(shared): laugh event building
+b4be88c feat(analysis): decode and resample to 16k mono
+cd2f49b feat(analysis): load yamnet, resolve classes by name, sliced inference
+52747ed feat(analysis): analyse sets and store laugh events
+ffdf3c7 feat(lab): laugh plot with scores, thresholds and event bars
+51bd83c feat(lab): upload audio, live threshold sliders, hand-label precision/recall
+89b203f feat(set): auto-analyse after stop and show laugh bars
+(+ docs(walkthrough): phase 2)
+```

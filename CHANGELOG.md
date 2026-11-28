@@ -2,6 +2,17 @@
 
 All notable changes, one section per phase. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [phase-2] — 2026-11-28
+
+### Added
+- YAMNet TF.js model and class map vendored under `client/public/models/yamnet/` (`scripts/fetch-yamnet.sh`, Kaggle Models source; the old tfhub.dev links 404).
+- `shared/laughs.ts`: PRD §7.1 frame classification behind the dB gate, event merging, uncertain/applause majority, strength bands, energy-only detector, precision/recall, and class lookup by display name.
+- Browser analysis: decode to 16 kHz mono, sliced YAMNet inference (30 s slices on the 0.48 s hop grid, WebGL with CPU fallback), per-frame dBFS, automatic energy fallback.
+- Dexie v2 `analyses` table (frames + waveform peaks per set).
+- Set page auto-analyses after STOP, with progress, retry, laugh plot, tap-to-seek and a laugh list.
+- `/lab`: upload or pick a set, live threshold sliders, zoom, hand-label mode with precision/recall, label export/import, config snippet.
+- TF.js is lazy-loaded (Home bundle unchanged).
+
 ## [phase-1] — 2026-11-28
 
 ### Added

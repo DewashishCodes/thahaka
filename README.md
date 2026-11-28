@@ -55,12 +55,17 @@ cp .env.example .env   # then fill in the keys you have and restart
 
 `GET /api/health` shows which providers are configured (never the keys).
 
+## Laugh detection
+
+Laughs are detected in the browser with Google's [YAMNet](https://www.kaggle.com/models/google/yamnet) (TF.js), vendored in `client/public/models/yamnet/` so it works offline with no keys. `scripts/fetch-yamnet.sh` refreshes it. Thresholds live in `shared/config.ts` and are tuned in the **Lab** (`/lab`): upload a recording, hand-label the real laughs, and read precision and recall.
+
 ## Layout
 
 ```
 client/   Vite + React + TypeScript + Tailwind (the PWA)
 server/   Express + TypeScript (API + serves client/dist)
 shared/   pure TS: config (every PRD number), strings, types, tested logic
+scripts/  fetch-yamnet.sh
 docs/     PRD, PLAN, WALKTHROUGH
 ```
 
