@@ -1,13 +1,24 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { BrowserRouter, Route, Routes } from 'react-router';
 import './index.css';
-
-function App() {
-  return <h1 className="p-4 text-2xl font-bold text-haldi">Thahaka</h1>;
-}
+import { Layout } from './Layout';
+import { Home } from './pages/Home';
+import { Placeholder } from './pages/Placeholder';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <BrowserRouter>
+      <Routes>
+        <Route element={<Layout />}>
+          <Route index element={<Home />} />
+          <Route path="record" element={<Placeholder title="Record a set" phase={1} />} />
+          <Route path="set/:id" element={<Placeholder title="Set" phase={1} />} />
+          <Route path="lab" element={<Placeholder title="Lab" phase={2} />} />
+          <Route path="joke/:key" element={<Placeholder title="Joke history" phase={6} />} />
+          <Route path="*" element={<Placeholder title="Page not found" />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
   </StrictMode>,
 );
