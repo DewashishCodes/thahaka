@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
+import { Link } from 'react-router';
 import { S } from '@thahaka/shared/strings';
 import { ProviderChips } from '../components/ProviderChips';
 import { SetCard } from '../components/SetCard';
@@ -17,15 +18,12 @@ export function Home() {
     <div className="flex flex-col gap-6">
       <ProviderChips />
 
-      {/* Enabled in Phase 1 (recorder). */}
-      <button
-        type="button"
-        disabled
-        className="w-full rounded-2xl bg-haldi py-6 text-xl font-bold text-ink disabled:opacity-50"
-        title="Coming in Phase 1"
+      <Link
+        to="/record"
+        className="block w-full rounded-2xl bg-haldi py-6 text-center text-xl font-bold text-ink active:scale-[0.98]"
       >
         🎤 {S.recordSet}
-      </button>
+      </Link>
 
       <section className="flex flex-col gap-2">
         <h2 className="text-sm font-semibold uppercase tracking-wide text-muted">{S.demoSet}</h2>

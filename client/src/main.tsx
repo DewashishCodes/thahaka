@@ -6,6 +6,7 @@ import { seedDemo } from './db';
 import { Layout } from './Layout';
 import { Home } from './pages/Home';
 import { Placeholder } from './pages/Placeholder';
+import { Record } from './pages/Record';
 
 // The demo set must exist even with no keys and no network to providers.
 seedDemo().catch((err) => console.error('Demo seed failed', err));
@@ -16,7 +17,7 @@ createRoot(document.getElementById('root')!).render(
       <Routes>
         <Route element={<Layout />}>
           <Route index element={<Home />} />
-          <Route path="record" element={<Placeholder title="Record a set" phase={1} />} />
+          <Route path="record" element={<Record />} />
           <Route path="set/:id" element={<Placeholder title="Set" phase={1} />} />
           <Route path="lab" element={<Placeholder title="Lab" phase={2} />} />
           <Route path="joke/:key" element={<Placeholder title="Joke history" phase={6} />} />
