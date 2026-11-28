@@ -1,7 +1,8 @@
-import { useEffect, useState, type SyntheticEvent } from 'react';
+import { useEffect, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link, useParams } from 'react-router';
 import { mmss, S } from '@thahaka/shared/strings';
+import { fixDuration } from '../audio/fixDuration';
 import { RoomChip } from '../components/RoomCheck';
 import { db } from '../db';
 import { loadSetAudio } from '../sets';
@@ -73,13 +74,3 @@ export function SetPage() {
   );
 }
 
-/**
- * MediaRecorder WebM has no duration header, so the player shows ∞ and can't seek.
- * Seeking far past the end makes Chrome scan the file and learn the real duration.
- */
-function fixDuration(e: SyntheticEvent<HTMLAudioElement>) {
-  const a = e.currentTarget;
-  if (a.duration !== Infinity) return;
-  a.addEventListener('durationchange', () => (a.currentTime = 0), { once: true });
-  a.currentTime = 1e101;
-}
