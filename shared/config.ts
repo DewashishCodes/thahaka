@@ -50,6 +50,8 @@ export const LAUGHS = {
   applauseScoreMin: 0.5,
   mergeGapSec: 0.5,
   minEventSec: 0.5,
+  /** Energy-only fallback: frames this far above the room count as (uncertain) laughter. */
+  energyDbAbove: 12,
   laughClasses: ['Laughter', 'Giggle', 'Snicker', 'Belly laugh', 'Chuckle, chortle', 'Baby laughter'],
   applauseClasses: ['Applause', 'Cheering'],
   speechClass: 'Speech',
