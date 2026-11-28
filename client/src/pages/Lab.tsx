@@ -4,6 +4,7 @@ import { buildLaughEvents, DEFAULT_LAUGH_PARAMS, precisionRecall, strengthOf, ty
 import { mmss } from '@thahaka/shared/strings';
 import { analyseAudio, type AudioAnalysis } from '../analysis/analyse';
 import { fixDuration } from '../audio/fixDuration';
+import { CompareProviders } from '../components/CompareProviders';
 import { LaughPlot, type Span } from '../components/LaughPlot';
 import { db } from '../db';
 import { loadSetAudio } from '../sets';
@@ -19,8 +20,33 @@ const SLIDERS: { key: keyof LaughParams; label: string; min: number; max: number
   { key: 'energyDbAbove', label: 'Energy gate (energy detector)', min: 3, max: 30, step: 1, unit: 'dB' },
 ];
 
-/** Dev tool (PLAN Phase 2): tune laugh thresholds on real recordings against hand labels. */
+/** Dev tool (PLAN Phase 2/3): laugh tuning and the STT provider bake-off. */
 export function Lab() {
+  const [tab, setTab] = useState<'laughs' | 'compare'>('laughs');
+  return (
+    <div className="flex flex-col gap-5 pb-10">
+      <h1 className="text-2xl font-bold">Lab</h1>
+      <div role="tablist" className="flex gap-2">
+        {([['laughs', 'Laughs'], ['compare', 'Compare providers']] as const).map(([k, label]) => (
+          <button
+            key={k}
+            type="button"
+            role="tab"
+            aria-selected={tab === k}
+            onClick={() => setTab(k)}
+            className={`rounded-full px-4 py-2 text-sm ${tab === k ? 'bg-haldi font-semibold text-ink' : 'border border-line text-muted'}`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      {tab === 'laughs' ? <LaughsTab /> : <CompareProviders />}
+    </div>
+  );
+}
+
+/** Tune laugh thresholds on real recordings against hand labels. */
+function LaughsTab() {
   const sets = useLiveQuery(() => db.sets.filter((s) => !s.isDemo && s.status !== 'recording').reverse().sortBy('createdAt'));
   const [source, setSource] = useState<Source | null>(null);
   const [analysis, setAnalysis] = useState<AudioAnalysis | null>(null);
@@ -110,9 +136,7 @@ export function Lab() {
   const configSnippet = `laughScoreMin: ${params.laughScoreMin},\nuncertainScoreMin: ${params.uncertainScoreMin},\ndbAboveRoom: ${params.dbAboveRoom},\nmergeGapSec: ${params.mergeGapSec},\nminEventSec: ${params.minEventSec},\nenergyDbAbove: ${params.energyDbAbove},`;
 
   return (
-    <div className="flex flex-col gap-5 pb-10">
-      <h1 className="text-2xl font-bold">Lab</h1>
-
+    <div className="flex flex-col gap-5">
       <section className="flex flex-col gap-3 rounded-xl border border-line bg-panel p-4">
         <label className="flex flex-col gap-1 text-sm">
           <span className="text-muted">Upload any audio file</span>
