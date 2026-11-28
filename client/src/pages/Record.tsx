@@ -5,6 +5,7 @@ import { RECORDER } from '@thahaka/shared/config';
 import { mmss, S } from '@thahaka/shared/strings';
 import { beep, closeMic, micErrorKind, openMic, watchLevels, type MicError } from '../audio/mic';
 import { startChunkRecorder, type ChunkRecorder } from '../audio/recorder';
+import { holdWakeLock } from '../audio/wakeLock';
 import { LevelBar } from '../components/LevelBar';
 import { RoomCheck } from '../components/RoomCheck';
 import { db } from '../db';
@@ -23,6 +24,7 @@ interface Session {
   recorder: ChunkRecorder;
   tracker: LevelTracker;
   stopLevels: () => void;
+  releaseWakeLock: () => void;
   baselineSaved: boolean;
 }
 
@@ -42,6 +44,7 @@ export function Record() {
     if (!s || stopping.current) return null;
     stopping.current = true;
     s.stopLevels();
+    s.releaseWakeLock();
     const durationSec = await s.recorder.stop();
     await finishSet(s.id, durationSec, s.tracker.baseline);
     closeMic(stream.current);
@@ -71,7 +74,14 @@ export function Record() {
     const id = await createSet(baseline);
     const recorder = startChunkRecorder(mic, id);
     const tracker = new LevelTracker(baseline);
-    const s: Session = { id, recorder, tracker, stopLevels: () => {}, baselineSaved: baseline !== null };
+    const s: Session = {
+      id,
+      recorder,
+      tracker,
+      stopLevels: () => {},
+      releaseWakeLock: holdWakeLock(),
+      baselineSaved: baseline !== null,
+    };
     s.stopLevels = watchLevels(mic, (l) => {
       const t = recorder.elapsed();
       const st = tracker.push({ t, ...l });
