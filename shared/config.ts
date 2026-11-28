@@ -126,8 +126,48 @@ export const NIGHTS = {
   weakMinRooms: 3,
 } as const;
 
-/** §9: provider limits */
+/**
+ * §9: provider endpoints, models, limits and list prices. Verified against the live docs on 28 Nov 2026:
+ * console.bodhan.ai/api-docs, docs.sarvam.ai (speech-to-text, pricing), console.groq.com/docs (speech-to-text, rate-limits).
+ */
 export const PROVIDERS = {
-  bodhanMaxSec: 30,
-  groqMaxBytes: 25 * 1024 * 1024,
+  bodhan: {
+    sttUrl: 'https://api.bodhan.ai/v1/audio/transcriptions',
+    transliterateUrl: 'https://api.bodhan.ai/transliterate',
+    model: 'indic-transcribe',
+    language: 'hi',
+    maxSec: 30,
+    /** PRD §9 (₹0.10/min, billed per second); not on the docs page. */
+    inrPerMin: 0.1,
+  },
+  sarvam: {
+    sttUrl: 'https://api.sarvam.ai/speech-to-text',
+    /** saaras:v3 is "legacy; use saaras:v4" per the docs. */
+    model: 'saaras:v4',
+    /** "translit" returns Latin/Roman script directly. */
+    mode: 'translit',
+    language: 'hi-IN',
+    maxSec: 30,
+    maxKeyterms: 50,
+    maxKeytermChars: 64,
+    inrPerMin: 0.49,
+  },
+  groq: {
+    sttUrl: 'https://api.groq.com/openai/v1/audio/transcriptions',
+    model: 'whisper-large-v3',
+    /** Whisper prompt limit is 224 tokens; keep the hint well under that. */
+    maxPromptChars: 600,
+    maxBytes: 25 * 1024 * 1024,
+    /** $0.111 per audio hour, each request billed as at least 10 s. */
+    usdPerHour: 0.111,
+    minBilledSec: 10,
+  },
+  /** Used when a 429/5xx has no retry-after header. */
+  defaultRetryAfterSec: 2,
+  /** Max upload to /api/transcribe: a 28 s 16 kHz PCM16 WAV is ~0.9 MB. */
+  maxUploadBytes: 4 * 1024 * 1024,
+  requestTimeoutMs: 30_000,
 } as const;
+
+/** Rough INR per USD for cost estimates in the Lab. */
+export const USD_TO_INR = 84;
