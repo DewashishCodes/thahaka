@@ -14,5 +14,11 @@
   },
   "allowScripts": {
     "esbuild@0.28.2": true
+  },
+  "devDependencies": {
+    "vitest": "^4.1.12"
+  },
+  "scripts": {
+    "test": "vitest run"
   }
 }
