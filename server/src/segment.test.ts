@@ -82,6 +82,7 @@ describe('POST /api/segment', () => {
     ['not JSON', 'sure! here are the jokes'],
     ['wrong shape', { jokes: [{ title: 'x' }] }],
     ['an invented laugh', { jokes: [joke({ laughIds: ['l1', 'l9'] })] }],
+    ['a dropped laugh', { jokes: [joke({ laughIds: ['l1'] })] }],
     ['a laugh used twice', { jokes: [joke({ laughIds: ['l1'] }), joke({ laughIds: ['l1', 'l2'] })] }],
     ['a one-word title', { jokes: [joke({ title: 'Traffic' })] }],
     ['a bad segment index', { jokes: [joke({ punchlineSegmentIndex: 7 })] }],

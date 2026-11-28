@@ -56,14 +56,14 @@ export function buildPrompt(req: SegmentRequest): string {
 }
 
 /**
- * Checks what zod can't: laugh ids exist and are used once, segment indexes exist, titles are 2–4 words
+ * Checks what zod can't: every laugh id is known and used exactly once, segment indexes exist, titles are 2–4 words
  * (longer titles are cut to 4). Returns the cleaned jokes or throws with the reason.
  */
 export function checkJokes(out: LlmJokes, req: SegmentRequest): LlmJokes['jokes'] {
   const known = new Set(req.laughs.map((l) => l.id));
   const segIdx = new Set(req.segments.map((s) => s.index));
   const used = new Set<string>();
-  return out.jokes.map((j, n) => {
+  const jokes = out.jokes.map((j, n) => {
     for (const id of j.laughIds) {
       if (!known.has(id)) throw new Error(`joke ${n + 1}: unknown laugh ${id}`);
       if (used.has(id)) throw new Error(`joke ${n + 1}: laugh ${id} used twice`);
@@ -75,6 +75,10 @@ export function checkJokes(out: LlmJokes, req: SegmentRequest): LlmJokes['jokes'
     if (words.length < SEGMENTER.llmTitleMinWords) throw new Error(`joke ${n + 1}: title too short`);
     return { ...j, title: words.slice(0, SEGMENTER.llmTitleMaxWords).join(' ') };
   });
+  // Dropping a laugh loses data as surely as inventing one does.
+  const missing = [...known].filter((id) => !used.has(id));
+  if (missing.length) throw new Error(`laughs left out: ${missing.join(', ')}`);
+  return jokes;
 }
 
 /**
