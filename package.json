@@ -23,6 +23,7 @@
     "build": "npm run build -w client && npm run build -w server",
     "start": "node server/dist/index.js",
     "dev": "concurrently -k -n server,client -c yellow,cyan \"npm run dev -w server\" \"npm run dev -w client\"",
-    "test": "vitest run"
+    "test": "vitest run",
+    "build:demo": "tsx scripts/build-demo.ts"
   }
 }
