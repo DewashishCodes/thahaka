@@ -2,7 +2,7 @@
 
 **A voice-first stand-up comedy set analyser.** Press record and perform. Thahaka listens to your set and the room's laughter, splits the set into jokes, and tells you out loud which jokes landed, where the set went dead, and whether a weak night was the joke's fault or the room's.
 
-Built for the Scaler × Wispr Flow **"India Runs on Voice"** hackathon (Round 2). Spec: [`docs/PRD.md`](docs/PRD.md) · build plan: [`docs/PLAN.md`](docs/PLAN.md) · progress: [`docs/WALKTHROUGH.md`](docs/WALKTHROUGH.md).
+Built for the Scaler × Wispr Flow **"India Runs on Voice"** hackathon (Round 2). Spec: [`docs/PRD.md`](docs/PRD.md) · build plan: [`docs/PLAN.md`](docs/PLAN.md) · progress: [`docs/WALKTHROUGH.md`](docs/WALKTHROUGH.md) · status and next steps: [`docs/STATUS.md`](docs/STATUS.md).
 
 ## Quick start
 
@@ -30,7 +30,7 @@ For development with hot reload:
 
 ```bash
 npm run dev        # API on :3000, Vite on http://localhost:5173 (proxies /api)
-npm test           # vitest
+npm test           # vitest (105 tests)
 ```
 
 ## Adding keys
