@@ -1,0 +1,38 @@
+{
+  "label": "Sample data",
+  "set": {
+    "id": "demo",
+    "createdAt": 1795717800000,
+    "venue": "Sample Open Mic",
+    "area": "Bandra",
+    "crowdSize": 18,
+    "languages": ["Hinglish"],
+    "durationSec": 330,
+    "roomBaselineDb": -46,
+    "status": "ready",
+    "isDemo": true
+  },
+  "laughs": [
+    { "id": "demo-l1", "setId": "demo", "start": 32.4, "end": 34.1, "peakDbAboveRoom": 9, "meanScore": 0.78, "kind": "laugh", "uncertain": false, "confirmed": null },
+    { "id": "demo-l2", "setId": "demo", "start": 71.0, "end": 71.8, "peakDbAboveRoom": 7, "meanScore": 0.64, "kind": "laugh", "uncertain": false, "confirmed": null },
+    { "id": "demo-l3", "setId": "demo", "start": 118.2, "end": 122.6, "peakDbAboveRoom": 15, "meanScore": 0.9, "kind": "laugh", "uncertain": false, "confirmed": null },
+    { "id": "demo-l4", "setId": "demo", "start": 124.5, "end": 125.4, "peakDbAboveRoom": 8, "meanScore": 0.66, "kind": "laugh", "uncertain": false, "confirmed": null },
+    { "id": "demo-l5", "setId": "demo", "start": 205.0, "end": 206.6, "peakDbAboveRoom": 6.5, "meanScore": 0.5, "kind": "laugh", "uncertain": true, "confirmed": null },
+    { "id": "demo-l6", "setId": "demo", "start": 296.0, "end": 300.5, "peakDbAboveRoom": 14, "meanScore": 0.82, "kind": "applause", "uncertain": false, "confirmed": null }
+  ],
+  "segments": [
+    { "id": "demo-s1", "setId": "demo", "start": 0, "end": 30.0, "text": "Namaste namaste, main Pune se hoon, aur haan, main engineer bhi hoon.", "status": "ok" },
+    { "id": "demo-s2", "setId": "demo", "start": 30.0, "end": 32.4, "text": "Matlab ghar walon ke liye already successful.", "status": "ok" },
+    { "id": "demo-s3", "setId": "demo", "start": 34.1, "end": 70.5, "text": "Bangalore mein traffic itna hai ki maine office jaate jaate ek nayi language seekh li.", "status": "ok" },
+    { "id": "demo-s4", "setId": "demo", "start": 71.8, "end": 117.8, "text": "Mummy ko lagta hai stand-up matlab gym. Mummy, stand-up toh main office meeting mein bhi karta hoon.", "status": "ok" },
+    { "id": "demo-s5", "setId": "demo", "start": 125.4, "end": 204.6, "text": "Rishte wali aunty ne poocha, beta package kitna hai? Maine bola aunty, Swiggy pe ek hi package aata hai, woh bhi late.", "status": "ok" },
+    { "id": "demo-s6", "setId": "demo", "start": 206.6, "end": 295.5, "text": "Bas itna hi, set accha laga toh taali bajao, warna mummy ko mat batana.", "status": "ok" }
+  ],
+  "jokes": [
+    { "id": "demo-j1", "setId": "demo", "index": 1, "title": "Matlab ghar walon ke", "start": 0, "end": 34.1, "setupText": "Namaste namaste, main Pune se hoon, aur haan, main engineer bhi hoon.", "punchlineText": "Matlab ghar walon ke liye already successful.", "laughIds": ["demo-l1"], "score": 3.23, "roomRelative": 1.0, "strength": "Laugh", "isCrowdWork": false, "tags": [], "notes": [], "matchKey": "matlab ghar walon ke" },
+    { "id": "demo-j2", "setId": "demo", "index": 2, "title": "Bangalore mein traffic itna", "start": 34.1, "end": 71.8, "setupText": "", "punchlineText": "Bangalore mein traffic itna hai ki maine office jaate jaate ek nayi language seekh li.", "laughIds": ["demo-l2"], "score": 1.36, "roomRelative": 0.42, "strength": "Chuckle", "isCrowdWork": false, "tags": [], "notes": [], "matchKey": "bangalore mein traffic itna" },
+    { "id": "demo-j3", "setId": "demo", "index": 3, "title": "Mummy ko lagta hai", "start": 71.8, "end": 125.4, "setupText": "", "punchlineText": "Mummy ko lagta hai stand-up matlab gym. Mummy, stand-up toh main office meeting mein bhi karta hoon.", "laughIds": ["demo-l3", "demo-l4"], "score": 12.62, "roomRelative": 3.91, "strength": "Big", "isCrowdWork": false, "tags": ["keep"], "notes": [], "matchKey": "mummy ko lagta hai" },
+    { "id": "demo-j4", "setId": "demo", "index": 4, "title": "Rishte wali aunty ne", "start": 125.4, "end": 206.6, "setupText": "", "punchlineText": "Rishte wali aunty ne poocha, beta package kitna hai? Maine bola aunty, Swiggy pe ek hi package aata hai, woh bhi late.", "laughIds": ["demo-l5"], "score": 2.64, "roomRelative": 0.82, "strength": "Laugh", "isCrowdWork": false, "tags": ["rewrite"], "notes": ["Setup bahut lamba hai, 80 seconds dead."], "matchKey": "rishte wali aunty ne" },
+    { "id": "demo-j5", "setId": "demo", "index": 5, "title": "Bas itna hi set", "start": 206.6, "end": 300.5, "setupText": "", "punchlineText": "Bas itna hi, set accha laga toh taali bajao, warna mummy ko mat batana.", "laughIds": ["demo-l6"], "score": 10.8, "roomRelative": 3.34, "strength": "Big", "isCrowdWork": false, "tags": [], "notes": [], "matchKey": "bas itna hi set" }
+  ]
+}
