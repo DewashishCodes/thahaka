@@ -91,6 +91,8 @@ export function Record() {
         s.baselineSaved = true;
         void db.sets.update(id, { roomBaselineDb: tracker.finalBaseline });
       }
+      // PRD §6 Step 4: 90 s with no speech-level audio ends the set.
+      if (st.autoStop) void onStop();
     });
     session.current = s;
     setPhase({ k: 'recording' });
@@ -114,6 +116,7 @@ export function Record() {
   };
 
   const onStop = async () => {
+    if (stopping.current) return;
     setPhase({ k: 'saving' });
     const id = await finish();
     if (id) navigate(`/set/${id}`, { replace: true });
@@ -139,6 +142,10 @@ export function Record() {
       return (
         // Dimmed full-screen view: the phone sits on a stool facing the room.
         <div className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-10 bg-black px-6 text-neutral-500">
+          <div className="absolute inset-x-4 top-4 flex flex-col gap-2" aria-live="assertive">
+            {status?.tooFar && <Banner>{S.phoneTooFar}</Banner>}
+            {status?.clipping && <Banner>{S.tooLoud}</Banner>}
+          </div>
           <span className="flex items-center gap-2 text-sm uppercase tracking-widest">
             <span className="h-2 w-2 animate-pulse rounded-full bg-dead" /> Recording
           </span>
@@ -161,4 +168,8 @@ export function Record() {
         </div>
       );
   }
+}
+
+function Banner({ children }: { children: string }) {
+  return <p className="rounded-lg bg-haldi px-4 py-3 text-center font-semibold text-ink">{children}</p>;
 }
