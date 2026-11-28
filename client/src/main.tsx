@@ -2,9 +2,13 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Route, Routes } from 'react-router';
 import './index.css';
+import { seedDemo } from './db';
 import { Layout } from './Layout';
 import { Home } from './pages/Home';
 import { Placeholder } from './pages/Placeholder';
+
+// The demo set must exist even with no keys and no network to providers.
+seedDemo().catch((err) => console.error('Demo seed failed', err));
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
