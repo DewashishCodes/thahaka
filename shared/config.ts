@@ -169,5 +169,19 @@ export const PROVIDERS = {
   requestTimeoutMs: 30_000,
 } as const;
 
+/**
+ * §7.3 LLM refinement (Groq chat). Verified 28 Nov 2026: the Llama ids are past their 16 Aug 2026 shutdown on
+ * Groq's deprecations page; openai/gpt-oss-20b is production with JSON Object and JSON Schema modes.
+ */
+export const LLM = {
+  chatUrl: 'https://api.groq.com/openai/v1/chat/completions',
+  defaultModel: 'openai/gpt-oss-20b',
+  maxCompletionTokens: 4096,
+  /** Request size caps for /api/segment. */
+  maxSegments: 400,
+  maxLaughs: 300,
+  maxTextChars: 2000,
+} as const;
+
 /** Rough INR per USD for cost estimates in the Lab. */
 export const USD_TO_INR = 84;
