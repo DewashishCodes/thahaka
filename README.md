@@ -1,0 +1,69 @@
+# Thahaka · ठहाका
+
+**A voice-first stand-up comedy set analyser.** Press record and perform. Thahaka listens to your set and the room's laughter, splits the set into jokes, and tells you out loud which jokes landed, where the set went dead, and whether a weak night was the joke's fault or the room's.
+
+Built for the Scaler × Wispr Flow **"India Runs on Voice"** hackathon (Round 2). Spec: [`docs/PRD.md`](docs/PRD.md) · build plan: [`docs/PLAN.md`](docs/PLAN.md) · progress: [`docs/WALKTHROUGH.md`](docs/WALKTHROUGH.md).
+
+## Quick start
+
+**No keys needed.** The app starts with no `.env` file. The Home screen and the demo set work offline; each feature that needs a key shows "key not set".
+
+### With Docker
+
+```bash
+git clone https://github.com/DewashishCodes/thahaka.git
+cd thahaka
+docker compose up --build
+```
+
+Open http://localhost:3000.
+
+### With Node (20.19+)
+
+```bash
+npm install
+npm run build
+npm start          # production server on http://localhost:3000
+```
+
+For development with hot reload:
+
+```bash
+npm run dev        # API on :3000, Vite on http://localhost:5173 (proxies /api)
+npm test           # vitest
+```
+
+## Adding keys
+
+```bash
+cp .env.example .env   # then fill in the keys you have and restart
+```
+
+`npm start` doesn't read `.env` itself: export the variables in your shell, or use Docker, which reads `.env` automatically.
+
+| Variable | Default | What it does |
+|---|---|---|
+| `PORT` | `3000` | Server port. Keep 3000 under Docker (the compose file maps 3000:3000) |
+| `STT_PROVIDER` | `bodhan` | Speech-to-text: `bodhan`, `sarvam` or `groq` |
+| `BODHAN_API_KEY` | — | Bodhan transcription, transliteration and TTS |
+| `SARVAM_API_KEY` | — | Sarvam transcription (alternative) |
+| `GROQ_API_KEY` | — | Groq Whisper (fallback STT) and the LLM for jokes and commands |
+| `LLM_MODEL` | — | Groq model id for the LLM |
+| `TTS_PROVIDER` | `bodhan` | Debrief voice: `bodhan`, or `browser` for the browser's own voice |
+| `BODHAN_TTS_VOICE` | — | Bodhan voice name |
+| `TRANSLITERATE` | `true` | Convert Devanagari transcripts to Roman script |
+
+`GET /api/health` shows which providers are configured (never the keys).
+
+## Layout
+
+```
+client/   Vite + React + TypeScript + Tailwind (the PWA)
+server/   Express + TypeScript (API + serves client/dist)
+shared/   pure TS: config (every PRD number), strings, types, tested logic
+docs/     PRD, PLAN, WALKTHROUGH
+```
+
+## Licence
+
+MIT
