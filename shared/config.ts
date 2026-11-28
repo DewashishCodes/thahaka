@@ -22,6 +22,16 @@ export const RECORDER = {
   clipLevel: 0.99,
   clipFraction: 0.01,
   clipWindowSec: 5,
+  /** Too-far banner only checks after this many seconds, and looks back this far. */
+  tooFarGraceSec: 5,
+  tooFarLookbackSec: 5,
+  /** Level sampling interval for meters, banners and auto-stop. */
+  levelIntervalMs: 100,
+  /** Live meter: dB above baseline that fills the bar, and EMA smoothing (0..1, higher = snappier). */
+  meterRangeDb: 30,
+  meterSmoothing: 0.3,
+  /** Floor for dBFS of digital silence. */
+  silenceFloorDb: -100,
 } as const;
 
 /** §7.1: laughter detection */
