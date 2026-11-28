@@ -33,13 +33,14 @@ export async function recoverSet(id: string): Promise<boolean> {
 }
 
 export function deleteSet(id: string) {
-  return db.transaction('rw', [db.sets, db.chunks, db.laughs, db.segments, db.jokes], () =>
+  return db.transaction('rw', [db.sets, db.chunks, db.laughs, db.segments, db.jokes, db.analyses], () =>
     Promise.all([
       db.sets.delete(id),
       db.chunks.where('setId').equals(id).delete(),
       db.laughs.where('setId').equals(id).delete(),
       db.segments.where('setId').equals(id).delete(),
       db.jokes.where('setId').equals(id).delete(),
+      db.analyses.delete(id),
     ]),
   );
 }

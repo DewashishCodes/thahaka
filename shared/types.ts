@@ -71,6 +71,24 @@ export interface Joke {
   matchKey: string;
 }
 
+/** Per-set laugh analysis output, kept so the Lab and later phases (chunking) don't rerun the model. */
+export interface Analysis {
+  setId: string;
+  detector: 'yamnet' | 'energy';
+  /** Baseline used for the dB gate. */
+  baselineDb: number;
+  durationSec: number;
+  hopSec: number;
+  /** One per hop: laugh/applause/speech scores and frame dBFS. */
+  frames: { laugh: number; applause: number; speech: number; db: number }[];
+  /** Max |sample| per 1/peaksPerSec seconds, for drawing the waveform. */
+  peaks: number[];
+  peaksPerSec: number;
+  analysedAt: number;
+  /** Wall-clock analysis time, ms. */
+  tookMs: number;
+}
+
 export interface Vocab {
   term: string;
   /** Epoch ms. */

@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable, type Table } from 'dexie';
-import type { Chunk, ComedySet, DemoBundle, Joke, Laugh, Segment, Vocab } from '@thahaka/shared/types';
+import type { Analysis, Chunk, ComedySet, DemoBundle, Joke, Laugh, Segment, Vocab } from '@thahaka/shared/types';
 
 /** Which demo bundle is seeded, so a new bundle replaces an old one. */
 export interface DemoMeta {
@@ -16,6 +16,7 @@ export const db = new Dexie('thahaka') as Dexie & {
   jokes: EntityTable<Joke, 'id'>;
   vocab: EntityTable<Vocab, 'term'>;
   meta: EntityTable<DemoMeta, 'key'>;
+  analyses: EntityTable<Analysis, 'setId'>;
 };
 
 // PRD §10 tables. Booleans (isDemo, uncertain) can't be IndexedDB keys, so they're filtered, not indexed.
@@ -28,6 +29,8 @@ db.version(1).stores({
   vocab: 'term',
   meta: 'key',
 });
+// v2 (Phase 2): laugh analysis frames per set.
+db.version(2).stores({ analyses: 'setId' });
 
 /** Loads client/public/demo/demo-set.json into Dexie on first visit, or when the bundle's version changes. */
 export async function seedDemo(): Promise<void> {
