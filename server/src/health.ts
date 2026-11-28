@@ -1,18 +1,11 @@
-export type SttName = 'bodhan' | 'sarvam' | 'groq';
+import type { Health, SttProviderName } from '@thahaka/shared/types';
 
-export interface Health {
-  stt: Record<SttName, boolean>;
-  llm: boolean;
-  tts: boolean;
-  sttDefault: SttName;
-}
-
-const STT_NAMES: SttName[] = ['bodhan', 'sarvam', 'groq'];
+const STT_NAMES: SttProviderName[] = ['bodhan', 'sarvam', 'groq'];
 
 // Reports which providers have a key set. Never returns the keys themselves.
 export function getHealth(env: NodeJS.ProcessEnv): Health {
   const has = (name: string) => Boolean(env[name]?.trim());
-  const requested = env.STT_PROVIDER?.trim().toLowerCase() as SttName | undefined;
+  const requested = env.STT_PROVIDER?.trim().toLowerCase() as SttProviderName | undefined;
   return {
     stt: { bodhan: has('BODHAN_API_KEY'), sarvam: has('SARVAM_API_KEY'), groq: has('GROQ_API_KEY') },
     llm: has('GROQ_API_KEY'),

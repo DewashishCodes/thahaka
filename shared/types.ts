@@ -1,0 +1,96 @@
+// Data model from PRD §10 (stored in Dexie). Times are seconds from set start.
+// `ComedySet` is the PRD's `Set`, renamed so it doesn't shadow the built-in Set.
+
+export type SetStatus = 'recording' | 'pending' | 'analysing' | 'ready' | 'error';
+export type SttProviderName = 'bodhan' | 'sarvam' | 'groq';
+export type Strength = 'Chuckle' | 'Laugh' | 'Big';
+export type JokeTag = 'rewrite' | 'keep' | 'cut' | 'new';
+
+export interface ComedySet {
+  id: string;
+  /** Epoch ms. */
+  createdAt: number;
+  venue?: string;
+  area?: string;
+  crowdSize?: number;
+  languages: string[];
+  durationSec: number;
+  roomBaselineDb: number;
+  status: SetStatus;
+  sttProvider?: SttProviderName;
+  isDemo: boolean;
+}
+
+/** Raw MediaRecorder chunk. */
+export interface Chunk {
+  setId: string;
+  seq: number;
+  blob: Blob;
+}
+
+export interface Laugh {
+  id: string;
+  setId: string;
+  start: number;
+  end: number;
+  peakDbAboveRoom: number;
+  meanScore: number;
+  kind: 'laugh' | 'applause';
+  uncertain: boolean;
+  /** null = not reviewed, true = confirmed real, false = rejected. */
+  confirmed: boolean | null;
+}
+
+export interface Segment {
+  id: string;
+  setId: string;
+  start: number;
+  end: number;
+  text: string;
+  textRoman?: string;
+  status: 'ok' | 'untranscribed' | 'skipped';
+}
+
+export interface Joke {
+  id: string;
+  setId: string;
+  index: number;
+  title: string;
+  start: number;
+  end: number;
+  setupText: string;
+  punchlineText: string;
+  laughIds: string[];
+  score: number;
+  /** null when the night's median is 0 ("n/a"). */
+  roomRelative: number | null;
+  strength: Strength;
+  isCrowdWork: boolean;
+  tags: JokeTag[];
+  notes: string[];
+  matchKey: string;
+}
+
+export interface Vocab {
+  term: string;
+  /** Epoch ms. */
+  addedAt: number;
+}
+
+/** Shape of client/public/demo/demo-set.json (PRD §13). */
+export interface DemoBundle {
+  /** Shown on the demo card, e.g. "Sample data" or a performer credit. */
+  label: string;
+  set: ComedySet;
+  laughs: Laugh[];
+  segments: Segment[];
+  jokes: Joke[];
+}
+
+/** GET /api/health response (PLAN Phase 0, task 3). */
+export interface Health {
+  stt: Record<SttProviderName, boolean>;
+  llm: boolean;
+  tts: boolean;
+  sttDefault: SttProviderName;
+}
