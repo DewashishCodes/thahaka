@@ -7,8 +7,10 @@ export function Transcript({
   segments,
   currentTime,
   onSeek,
+  deadZones = [],
 }: {
   segments: Segment[];
+  deadZones?: { start: number; end: number }[];
   currentTime?: number;
   onSeek?: (t: number) => void;
 }) {
@@ -33,6 +35,7 @@ export function Transcript({
       <ol className="flex flex-col gap-1">
         {segments.map((s) => {
           const active = currentTime !== undefined && currentTime >= s.start && currentTime < s.end;
+          const dead = deadZones.some((z) => s.start < z.end && s.end > z.start);
           if (s.status === 'skipped') return null; // laughter or silence: shown as laugh bars instead
           const text = s.status === 'untranscribed' ? '(untranscribed)' : (original ? s.text : (s.textRoman ?? s.text)) || '…';
           return (
@@ -41,7 +44,7 @@ export function Transcript({
                 type="button"
                 disabled={!onSeek}
                 onClick={() => onSeek?.(s.start)}
-                className={`w-full rounded-lg px-2 py-1 text-left disabled:cursor-default ${active ? 'bg-haldi/15' : ''}`}
+                className={`w-full rounded-lg border-l-2 px-2 py-1 text-left disabled:cursor-default ${dead ? 'border-dead bg-dead/5' : 'border-transparent'} ${active ? 'bg-haldi/15' : ''}`}
               >
                 <span className="mr-2 text-xs tabular-nums text-muted">{mmss(s.start)}</span>
                 <span className={s.status === 'untranscribed' ? 'italic text-muted' : ''}>{text}</span>

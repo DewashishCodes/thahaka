@@ -26,6 +26,8 @@ interface Props {
   thresholds?: number[];
   /** Hand labels, drawn as a green band (Lab). */
   labels?: Span[];
+  /** Dead zones, shaded red (report). */
+  deadZones?: Span[];
   currentTime?: number;
   onSeek?: (t: number) => void;
   /** 1 = fit the width; >1 scrolls horizontally. */
@@ -33,7 +35,7 @@ interface Props {
   height?: number;
 }
 
-const C = { wave: '#4a4a52', score: '#9a9aa3', threshold: '#e5484d', laugh: '#f5b700', applause: '#3ccf7a', label: '#3ccf7a', head: '#ffffff' };
+const C = { wave: '#4a4a52', score: '#9a9aa3', threshold: '#e5484d', laugh: '#f5b700', applause: '#3ccf7a', label: '#3ccf7a', head: '#ffffff', dead: 'rgba(229, 72, 77, 0.18)' };
 const BAR_ZONE = 36;
 const LABEL_ZONE = 6;
 const BAR_MAX_DB = 30;
@@ -48,6 +50,7 @@ export function LaughPlot({
   hopSec = 0.48,
   thresholds = [],
   labels = [],
+  deadZones = [],
   currentTime,
   onSeek,
   zoom = 1,
@@ -78,6 +81,10 @@ export function LaughPlot({
     const x = (t: number) => (t / durationSec) * width;
     const plotH = height - BAR_ZONE - LABEL_ZONE;
     const mid = LABEL_ZONE + plotH / 2;
+
+    // Dead zones
+    ctx.fillStyle = C.dead;
+    deadZones.forEach((z) => ctx.fillRect(x(z.start), 0, x(z.end) - x(z.start), height));
 
     // Waveform envelope
     ctx.fillStyle = C.wave;
@@ -139,7 +146,7 @@ export function LaughPlot({
       ctx.fillStyle = C.head;
       ctx.fillRect(x(currentTime), 0, 1.5, height);
     }
-  }, [width, height, durationSec, peaks, peaksPerSec, events, frames, hopSec, thresholds, labels, currentTime]);
+  }, [width, height, durationSec, peaks, peaksPerSec, events, frames, hopSec, thresholds, labels, deadZones, currentTime]);
 
   return (
     <div ref={box} className="w-full overflow-x-auto rounded-lg bg-black/40">
