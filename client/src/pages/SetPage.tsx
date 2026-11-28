@@ -3,10 +3,13 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { Link, useParams } from 'react-router';
 import { strengthOf } from '@thahaka/shared/laughs';
 import { mmss, S } from '@thahaka/shared/strings';
+import { KeyNotSetError, transcribeSet } from '../analysis/transcribe';
 import { fixDuration } from '../audio/fixDuration';
 import { LaughPlot } from '../components/LaughPlot';
 import { RoomChip } from '../components/RoomCheck';
+import { Transcript } from '../components/Transcript';
 import { db } from '../db';
+import { fetchHealth } from '../health';
 import { loadSetAudio } from '../sets';
 
 export function SetPage() {
@@ -49,6 +52,29 @@ export function SetPage() {
   useEffect(() => {
     if (needsAnalysis) runAnalysis();
   }, [id, needsAnalysis]);
+
+  // Then transcribe once: any stored segment (ok, untranscribed or skipped) means it already ran.
+  const segments = useLiveQuery(() => db.segments.where('setId').equals(id).sortBy('start'), [id]);
+  const [tProgress, setTProgress] = useState<number | null>(null);
+  const [tState, setTState] = useState<'idle' | 'key_not_set' | 'error'>('idle');
+  const needsTranscript = !!set && !set.isDemo && set.status === 'ready' && segments?.length === 0;
+  const runTranscription = async () => {
+    setTState('idle');
+    const health = await fetchHealth();
+    if (!health.stt[health.sttDefault]) return setTState('key_not_set');
+    setTProgress(0);
+    try {
+      await transcribeSet(id, setTProgress);
+    } catch (e) {
+      setTState(e instanceof KeyNotSetError ? 'key_not_set' : 'error');
+      console.error('Transcription failed', e);
+    } finally {
+      setTProgress(null);
+    }
+  };
+  useEffect(() => {
+    if (needsTranscript) void runTranscription();
+  }, [id, needsTranscript]);
 
   // Loading; the demo may still be seeding on a first visit.
   if (set === undefined || (set === null && id === 'demo')) return null;
@@ -103,6 +129,31 @@ export function SetPage() {
             Retry
           </button>
         </div>
+      )}
+
+      {tProgress !== null && (
+        <div aria-live="polite" className="rounded-xl border border-line bg-panel p-4">
+          <p>
+            {S.stepTranscribe} <span className="text-muted">{Math.round(tProgress * 100)}%</span>
+          </p>
+          <div className="mt-2 h-2 rounded bg-line">
+            <div className="h-2 rounded bg-haldi transition-[width]" style={{ width: `${tProgress * 100}%` }} />
+          </div>
+        </div>
+      )}
+      {tState === 'key_not_set' && (
+        <p className="rounded-xl border border-dashed border-line p-4 text-center text-muted">{S.transcriptUnavailable}</p>
+      )}
+      {tState === 'error' && (
+        <div role="alert" className="rounded-xl border border-dead/50 bg-dead/10 p-4 text-sm">
+          <p>Transcription failed.</p>
+          <button type="button" onClick={() => void runTranscription()} className="mt-2 rounded-lg bg-dead px-3 py-2 font-semibold text-white">
+            Retry
+          </button>
+        </div>
+      )}
+      {segments && segments.some((s) => s.status !== 'skipped') && (
+        <Transcript segments={segments} currentTime={audioUrl ? time : undefined} onSeek={audioUrl ? seek : undefined} />
       )}
 
       {laughs && (analysis || set.isDemo) && (

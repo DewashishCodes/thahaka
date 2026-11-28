@@ -1,18 +1,15 @@
 import { useEffect, useState } from 'react';
 import { chip, S } from '@thahaka/shared/strings';
 import type { Health } from '@thahaka/shared/types';
+import { fetchHealth } from '../health';
 
 const NAMES = { bodhan: 'Bodhan', sarvam: 'Sarvam', groq: 'Groq' } as const;
-const NONE: Health = { stt: { bodhan: false, sarvam: false, groq: false }, llm: false, tts: false, sttDefault: 'bodhan' };
 
 export function ProviderChips() {
   const [health, setHealth] = useState<Health | null>(null);
 
   useEffect(() => {
-    fetch('/api/health')
-      .then((r) => (r.ok ? (r.json() as Promise<Health>) : NONE))
-      .catch(() => NONE) // server unreachable: same as no keys
-      .then(setHealth);
+    void fetchHealth().then(setHealth);
   }, []);
 
   if (!health) return <div className="h-7" aria-busy="true" />;

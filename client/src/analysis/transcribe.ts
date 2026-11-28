@@ -91,7 +91,17 @@ export async function setVocab(setId: string): Promise<string[]> {
  * Transcribes a set after laugh analysis: plans chunks from the stored frames and laughs, sends them,
  * and stores one Segment per chunk (ok / untranscribed / skipped).
  */
-export async function transcribeSet(setId: string, onProgress?: (fraction: number) => void): Promise<void> {
+const running = new Map<string, Promise<void>>();
+
+export function transcribeSet(setId: string, onProgress?: (fraction: number) => void): Promise<void> {
+  const existing = running.get(setId);
+  if (existing) return existing;
+  const job = runTranscription(setId, onProgress).finally(() => running.delete(setId));
+  running.set(setId, job);
+  return job;
+}
+
+async function runTranscription(setId: string, onProgress?: (fraction: number) => void): Promise<void> {
   const [set, analysis, laughs, blob] = await Promise.all([
     db.sets.get(setId),
     db.analyses.get(setId),
