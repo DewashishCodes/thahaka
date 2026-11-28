@@ -25,7 +25,8 @@ export function SetPage() {
     };
   }, [id]);
 
-  if (set === undefined) return null; // loading
+  // Loading; the demo may still be seeding on a first visit.
+  if (set === undefined || (set === null && id === 'demo')) return null;
   if (set === null)
     return (
       <section className="py-12 text-center">
