@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link, useParams } from 'react-router';
+import { strengthOf } from '@thahaka/shared/laughs';
 import { mmss, S } from '@thahaka/shared/strings';
 import { fixDuration } from '../audio/fixDuration';
+import { LaughPlot } from '../components/LaughPlot';
 import { RoomChip } from '../components/RoomCheck';
 import { db } from '../db';
 import { loadSetAudio } from '../sets';
@@ -10,7 +12,13 @@ import { loadSetAudio } from '../sets';
 export function SetPage() {
   const { id = '' } = useParams();
   const set = useLiveQuery(() => db.sets.get(id).then((s) => s ?? null), [id]);
+  const laughs = useLiveQuery(() => db.laughs.where('setId').equals(id).sortBy('start'), [id]);
+  const analysis = useLiveQuery(() => db.analyses.get(id), [id]);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
+  const [progress, setProgress] = useState<number | null>(null);
+  const [failure, setFailure] = useState<string | null>(null);
+  const [time, setTime] = useState(0);
+  const audio = useRef<HTMLAudioElement>(null);
 
   useEffect(() => {
     let url: string | null = null;
@@ -25,6 +33,22 @@ export function SetPage() {
       if (url) URL.revokeObjectURL(url);
     };
   }, [id]);
+
+  const needsAnalysis = !!set && !set.isDemo && (set.status === 'pending' || set.status === 'analysing');
+  const runAnalysis = () => {
+    setFailure(null);
+    setProgress(0);
+    // TF.js loads only when a set actually needs analysing.
+    import('../analysis/analyse')
+      .then(({ analyseSet }) => analyseSet(id, setProgress))
+      .catch((e: unknown) => setFailure(e instanceof Error ? e.message : String(e)))
+      .finally(() => setProgress(null));
+  };
+
+  // After STOP (status pending), or a reload mid-analysis (stale 'analysing'), analyse automatically.
+  useEffect(() => {
+    if (needsAnalysis) runAnalysis();
+  }, [id, needsAnalysis]);
 
   // Loading; the demo may still be seeding on a first visit.
   if (set === undefined || (set === null && id === 'demo')) return null;
@@ -42,8 +66,13 @@ export function SetPage() {
     ['Date', new Date(set.createdAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })],
     ['Duration', mmss(set.durationSec)],
     ['Crowd', set.crowdSize ? `${set.crowdSize} log` : '—'],
-    ['Status', set.status],
+    ['Laughs', laughs ? String(laughs.length) : '—'],
   ];
+  const seek = (t: number) => {
+    if (!audio.current) return;
+    audio.current.currentTime = t;
+    void audio.current.play().catch(() => {});
+  };
 
   return (
     <article className="flex flex-col gap-5">
@@ -56,7 +85,47 @@ export function SetPage() {
         )}
       </header>
 
-      {audioUrl && <audio controls src={audioUrl} onLoadedMetadata={fixDuration} className="w-full" />}
+      {progress !== null && (
+        <div aria-live="polite" className="rounded-xl border border-line bg-panel p-4">
+          <p>
+            {S.stepLaughs} <span className="text-muted">{Math.round(progress * 100)}%</span>
+          </p>
+          <div className="mt-2 h-2 rounded bg-line">
+            <div className="h-2 rounded bg-haldi transition-[width]" style={{ width: `${progress * 100}%` }} />
+          </div>
+        </div>
+      )}
+
+      {(failure || set.status === 'error') && progress === null && (
+        <div role="alert" className="rounded-xl border border-dead/50 bg-dead/10 p-4 text-sm">
+          <p>Analysis failed{failure ? `: ${failure}` : ''}.</p>
+          <button type="button" onClick={runAnalysis} className="mt-2 rounded-lg bg-dead px-3 py-2 font-semibold text-white">
+            Retry
+          </button>
+        </div>
+      )}
+
+      {laughs && (analysis || set.isDemo) && (
+        <LaughPlot
+          durationSec={analysis?.durationSec ?? set.durationSec}
+          peaks={analysis?.peaks ?? []}
+          peaksPerSec={analysis?.peaksPerSec ?? 1}
+          events={laughs}
+          currentTime={audioUrl ? time : undefined}
+          onSeek={audioUrl ? seek : undefined}
+        />
+      )}
+
+      {audioUrl && (
+        <audio
+          ref={audio}
+          controls
+          src={audioUrl}
+          onLoadedMetadata={fixDuration}
+          onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
+          className="w-full"
+        />
+      )}
 
       <dl className="grid grid-cols-2 gap-3 rounded-xl border border-line bg-panel p-4 text-sm">
         {facts.map(([k, v]) => (
@@ -67,10 +136,26 @@ export function SetPage() {
         ))}
       </dl>
 
-      <p className="rounded-xl border border-dashed border-line p-4 text-center text-muted">
-        {set.isDemo ? S.demoReportSoon : S.analysisSoon}
-      </p>
+      {laughs && laughs.length > 0 && (
+        <ol className="flex flex-col gap-1 rounded-xl border border-line bg-panel p-4 text-sm" aria-label="Laughs">
+          {laughs.map((l) => (
+            <li key={l.id}>
+              <button type="button" className="text-left disabled:cursor-default" disabled={!audioUrl} onClick={() => seek(l.start)}>
+                <span className="tabular-nums text-muted">{mmss(l.start)}</span> · {strengthOf(l)} ·{' '}
+                {(l.end - l.start).toFixed(1)} s · +{l.peakDbAboveRoom.toFixed(0)} dB
+                {l.kind === 'applause' && ' · applause'}
+                {l.uncertain && <span className="text-muted"> · uncertain</span>}
+              </button>
+            </li>
+          ))}
+        </ol>
+      )}
+
+      {set.status === 'ready' && laughs?.length === 0 && (
+        <p className="text-center text-muted">Koi laugh nahi mila. Lab mein thresholds check karo.</p>
+      )}
+
+      {set.isDemo && <p className="rounded-xl border border-dashed border-line p-4 text-center text-muted">{S.demoReportSoon}</p>}
     </article>
   );
 }
-

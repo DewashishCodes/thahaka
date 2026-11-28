@@ -53,7 +53,6 @@ export const S = {
 
   // Set page (Phase 1)
   setNotFound: 'Set nahi mila.',
-  analysisSoon: 'Analysis coming in Phase 2',
   demoReportSoon: 'Full demo report coming in Phase 4',
 
   // Step 5: Analyse
