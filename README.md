@@ -71,13 +71,21 @@ Compare them on your own set in **Lab → Compare providers**. With no key, the 
 
 Laughs are detected in the browser with Google's [YAMNet](https://www.kaggle.com/models/google/yamnet) (TF.js), vendored in `client/public/models/yamnet/` so it works offline with no keys. `scripts/fetch-yamnet.sh` refreshes it. Thresholds live in `shared/config.ts` and are tuned in the **Lab** (`/lab`): upload a recording, hand-label the real laughs, and read precision and recall.
 
+## The demo set
+
+The pinned **Demo set** works with no keys: its report is static JSON in `client/public/demo/`. To build it from a **consented** recording (your own set, or a performer's written OK):
+
+1. `/lab` → upload the recording → **Save as a set**, and let the report finish (with keys).
+2. On the report, **Export for demo**, then move the `*.thahaka.json` file into `demo-src/` (git-ignored).
+3. `npm run build:demo -- --credit "Demo performer: <name>, used with permission"` (needs ffmpeg).
+
 ## Layout
 
 ```
 client/   Vite + React + TypeScript + Tailwind (the PWA)
 server/   Express + TypeScript (API + serves client/dist)
 shared/   pure TS: config (every PRD number), strings, types, tested logic
-scripts/  fetch-yamnet.sh
+scripts/  fetch-yamnet.sh, build-demo.ts
 docs/     PRD, PLAN, WALKTHROUGH
 ```
 

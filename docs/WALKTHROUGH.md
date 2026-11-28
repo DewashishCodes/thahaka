@@ -203,3 +203,56 @@ d4a7220 feat(set): transcript timeline and script toggle
 3d819fc feat(lab): side-by-side provider comparison
 (+ docs(walkthrough): phase 3)
 ```
+
+## Phase 4: Jokes, metrics, the report and the demo set  (tag: phase-4, Sat 28 Nov 2026 23:45 IST)
+
+### What's new
+- **The full report** on every set (PRD Step 7):
+  - a **summary bar**: duration, jokes, laughs/min, best joke, dead zones, crowd, and the "Low confidence, small room" badge;
+  - the **transcript** and the **laugh timeline**, with dead zones shaded red on both;
+  - **joke cards**: number, title, punchline, Chuckle/Laugh/Big, laugh seconds, score, **room-relative** score with a **"Bad joke ya bad room?"** explainer, the uncertain-laugh count, crowd work, tags and notes. Tap a card to play from just before its laugh.
+- **Analysis progress with ticks** (PRD Step 5): Laughs dhoondh rahe hain… → Transcribe ho raha hai… → Jokes alag kar rahe hain… → Done. Each step is independent: no key, or a failure, skips that step and the rest still render. A reload mid-run resumes.
+- **Joke split:** the PRD §7.3 heuristic always runs (tag laughs merge, punchline = segment just before the laugh, 4-word titles or "Joke n (m:ss)"). With a Groq key, an **LLM refinement** (`POST /api/segment`) runs too. It is zod-validated, may merge jokes, and must use every laugh exactly once. Any problem keeps the heuristic.
+- **Metrics** (`shared/metrics.ts`), per PRD §7.4:
+  - laughScore, jokeScore, and room-relative (score ÷ the night's median non-crowd-work joke, "n/a" when the median is 0);
+  - laughs/min, counting uncertain laughs only once confirmed;
+  - dead zones: > 45 s without a laugh while someone is talking (judged from the transcript, or YAMNet speech scores);
+  - low confidence: crowd < 8 or < 3 laughs.
+- **The demo set path:** Lab → upload any recording → **Save as a set** (full pipeline) → **Export for demo** on the report → `npm run build:demo -- --credit "Demo performer: X, used with permission"`. That writes `client/public/demo/demo-set.json` + `demo-set.ogg` (mono Opus via ffmpeg). The credit line is mandatory, and the demo page plays its audio and draws its waveform.
+
+### Try it yourself
+1. With no `.env`: `npm install && npm run build && npm start` → open the **Demo set**. You get the full report from static JSON: summary, 5 joke cards, transcript and 3 dead zones. Tap **?** next to Room-relative.
+2. Record a set and watch the steps tick, then explore the report.
+3. Have a consented recording? `/lab` → upload → **Save as a set** → wait for the report → **Export for demo** → move the file into `demo-src/` → `npm run build:demo -- --credit "…"`.
+
+### Numbers
+- 105 unit tests, 39 new: segmenter 9, metrics 16, `/api/segment` 13, chunker +1.
+- Fresh clone, no `.env` → `npm ci` (53 s) → build → start: the demo report renders completely (summary "Jokes 5 · Laughs/min 0.9 · Dead zones 3 · Best joke #3 Mummy ko lagta hai · 5.3 s", 5 cards, transcript, explainer).
+- Browser E2E with mocked transcribe + LLM: all 4 progress ticks, "AI split" used, LLM called once, the AI title on the card, energy-only laughs shown as uncertain with the low-confidence badge.
+- Demo round trip: record → export (735 kB JSON) → build-demo (35 s → 131 kB Ogg, 14 kB JSON) → fresh browser seeds it, plays `/demo/demo-set.ogg` and draws the waveform and report.
+- **Bug found and fixed:** in energy-only mode, every chunk was skipped as "mostly laughter" (loud speech is flagged as uncertain laughs), giving an empty transcript. Only certain or confirmed laughs count toward skipping now.
+
+### Known limits / next
+- **⚠ Acceptance still open (needs keys + a real set):** "a new set with keys reaches ready in ≤ 60 s with a sensible joke split; the user agrees with ≥ 70% of boundaries". It can't be judged on synthetic audio.
+- **The demo is still the placeholder "Sample data"** (no audio). Replace it once a consented recording exists (steps above), and add the performer credit.
+- **Seeding 2 nights of the same material (task 8):** needs two real recordings; it moves to Phase 6 with joke history.
+- LLM model: `openai/gpt-oss-20b` (Groq marks the Llama ids as shut down on 16 Aug 2026). Not called live yet, because the dev shell's Groq key is invalid. `LLM_MODEL` overrides it.
+- Docker still not run (see Phase 0).
+
+### Commits in this phase
+```
+101d65c feat(shared): heuristic joke segmenter
+4ae616e test(shared): segmenter tag laughs and titles
+8ac7520 feat(shared): laugh and joke scoring, room-relative score, dead zones, low confidence
+ac3cc35 test(shared): metrics
+f84899b feat(server): llm segment refinement with zod validation
+e49b274 test(server): segment fallback on invalid llm json
+bb6875d fix(server): reject llm splits that leave laughs out
+6dfea18 feat(pipeline): orchestrated analysis with progress
+02f7dbd feat(report): timeline with dead zones
+e033ac4 feat(report): summary bar, joke cards, strength badges, low confidence, bad joke or bad room
+5851e6e feat(sets): import recordings and export sets for the demo
+6132463 fix(chunker): don't skip chunks for unconfirmed uncertain laughs
+0036be4 feat(scripts): build-demo from consented recordings
+(+ docs(walkthrough): phase 4)
+```

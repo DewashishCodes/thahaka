@@ -2,6 +2,20 @@
 
 All notable changes, one section per phase. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [phase-4] — 2026-11-28
+
+### Added
+- `shared/segmenter.ts`: PRD §7.3 heuristic joke split (tag laughs, punchline, setup, titles).
+- `shared/metrics.ts`: laughScore, jokeScore, room-relative, laughs/min, dead zones, low confidence, `summarize()`.
+- `POST /api/segment`: Groq LLM refinement (default `openai/gpt-oss-20b`, JSON mode, zod-validated; every laugh used exactly once; falls back to the heuristic).
+- Analysis pipeline with the PRD Step 5 progress ticks; steps independent and resumable.
+- The report: summary bar, transcript and timeline with dead zones, joke cards with strength, score, room-relative and the "Bad joke ya bad room?" explainer, uncertain and low-confidence markers.
+- Lab "Save as a set" for uploaded recordings; "Export for demo" on reports; `npm run build:demo` (mandatory `--credit`, ffmpeg Opus).
+- Past joke titles feed the transcription vocabulary.
+
+### Fixed
+- Energy-only mode no longer skips every chunk as laughter.
+
 ## [phase-3] — 2026-11-28
 
 ### Added
