@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { Link } from 'react-router';
 import { S } from '@thahaka/shared/strings';
 import { ProviderChips } from '../components/ProviderChips';
+import { RecoverPrompt } from '../components/RecoverPrompt';
 import { SetCard } from '../components/SetCard';
 import { db } from '../db';
 
@@ -12,11 +13,14 @@ export function Home() {
   });
   const demoMeta = useLiveQuery(() => db.meta.get('demo'));
   const demo = rows?.find((r) => r.set.isDemo);
-  const past = rows?.filter((r) => !r.set.isDemo) ?? [];
+  const past = rows?.filter((r) => !r.set.isDemo && r.set.status !== 'recording') ?? [];
+  const unfinished = rows?.find((r) => r.set.status === 'recording')?.set;
 
   return (
     <div className="flex flex-col gap-6">
       <ProviderChips />
+
+      {unfinished && <RecoverPrompt key={unfinished.id} set={unfinished} />}
 
       <Link
         to="/record"

@@ -21,11 +21,6 @@ export function finishSet(id: string, durationSec: number, roomBaselineDb: numbe
   return db.sets.update(id, { status: 'pending', durationSec, roomBaselineDb });
 }
 
-/** Sets left in 'recording' by a closed tab or crash (PRD §8). */
-export function findUnfinishedSets(): Promise<ComedySet[]> {
-  return db.sets.where('status').equals('recording').toArray();
-}
-
 /** Keeps whatever chunks were saved. A set with no chunks has nothing to recover and is removed. */
 export async function recoverSet(id: string): Promise<boolean> {
   const n = await db.chunks.where('setId').equals(id).count();
