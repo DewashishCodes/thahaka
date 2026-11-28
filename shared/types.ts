@@ -103,6 +103,10 @@ export interface DemoBundle {
   version: string;
   /** Shown on the demo card, e.g. "Sample data" or a performer credit. */
   label: string;
+  /** Path of the demo recording under client/public, e.g. /demo/demo-set.ogg. */
+  audio?: string;
+  /** Laugh analysis (frames + waveform peaks) so the demo draws a waveform. */
+  analysis?: Omit<Analysis, 'setId'>;
   set: ComedySet;
   laughs: Laugh[];
   segments: Segment[];

@@ -70,6 +70,15 @@ export const S = {
   strength: { Chuckle: 'Chuckle', Laugh: 'Laugh', Big: 'Big' },
   lowConfidence: 'Low confidence, small room',
   notApplicable: 'n/a',
+  noJokes: 'Koi joke nahi mila: is set mein koi laugh detect nahi hua.',
+  transcribeNow: 'Ab transcribe karo',
+  badJokeOrBadRoom: 'Bad joke ya bad room?',
+  roomRelativeHelp:
+    'Room-relative = is joke ke laughs ÷ aaj raat ke median joke ke laughs. 1.0 matlab is room ke hisaab se average. ' +
+    '1 se upar: joke ne room ko beat kiya. Score kam par room-relative 1 ke aas-paas? Toh room thanda tha, joke nahi. ' +
+    'Kai raaton tak 1 se neeche? Toh joke pe kaam karo.',
+  crowdWork: 'Crowd work',
+  uncertainLaughs: 'uncertain laughs',
 
   // Step 8: Voice edits
   commandNotUnderstood: "Samjha nahi. Bolo jaise: 'joke 3 ka naam … rakho'.",

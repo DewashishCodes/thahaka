@@ -1,80 +1,76 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link, useParams } from 'react-router';
-import { strengthOf } from '@thahaka/shared/laughs';
-import { mmss, S } from '@thahaka/shared/strings';
-import { KeyNotSetError, transcribeSet } from '../analysis/transcribe';
+import { summarize } from '@thahaka/shared/metrics';
+import { S } from '@thahaka/shared/strings';
+import type { Health } from '@thahaka/shared/types';
+import { initialSteps, runPipeline, type PipelineSteps } from '../analysis/pipeline';
 import { fixDuration } from '../audio/fixDuration';
 import { LaughPlot } from '../components/LaughPlot';
+import { JokeCard, LowConfidenceBadge, PipelineProgress, SummaryBar } from '../components/Report';
 import { RoomChip } from '../components/RoomCheck';
 import { Transcript } from '../components/Transcript';
 import { db } from '../db';
 import { fetchHealth } from '../health';
 import { loadSetAudio } from '../sets';
 
+/** PRD Step 5 (analysis progress) and Step 7 (the report). */
 export function SetPage() {
   const { id = '' } = useParams();
   const set = useLiveQuery(() => db.sets.get(id).then((s) => s ?? null), [id]);
   const laughs = useLiveQuery(() => db.laughs.where('setId').equals(id).sortBy('start'), [id]);
+  const segments = useLiveQuery(() => db.segments.where('setId').equals(id).sortBy('start'), [id]);
+  const jokes = useLiveQuery(() => db.jokes.where('setId').equals(id).sortBy('index'), [id]);
   const analysis = useLiveQuery(() => db.analyses.get(id), [id]);
+  const demoMeta = useLiveQuery(() => db.meta.get('demo'));
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
-  const [progress, setProgress] = useState<number | null>(null);
-  const [failure, setFailure] = useState<string | null>(null);
+  const [steps, setSteps] = useState<PipelineSteps | null>(null);
+  const [health, setHealth] = useState<Health | null>(null);
   const [time, setTime] = useState(0);
   const audio = useRef<HTMLAudioElement>(null);
+
+  useEffect(() => void fetchHealth().then(setHealth), []);
 
   useEffect(() => {
     let url: string | null = null;
     let cancelled = false;
     void loadSetAudio(id).then((blob) => {
-      if (cancelled || !blob) return;
-      url = URL.createObjectURL(blob);
-      setAudioUrl(url);
+      if (cancelled) return;
+      if (blob) setAudioUrl((url = URL.createObjectURL(blob)));
+      else if (id === 'demo' && demoMeta?.audio) setAudioUrl(demoMeta.audio);
     });
     return () => {
       cancelled = true;
       if (url) URL.revokeObjectURL(url);
     };
-  }, [id]);
+  }, [id, demoMeta?.audio]);
 
-  const needsAnalysis = !!set && !set.isDemo && (set.status === 'pending' || set.status === 'analysing');
-  const runAnalysis = () => {
-    setFailure(null);
-    setProgress(0);
-    // TF.js loads only when a set actually needs analysing.
-    import('../analysis/analyse')
-      .then(({ analyseSet }) => analyseSet(id, setProgress))
-      .catch((e: unknown) => setFailure(e instanceof Error ? e.message : String(e)))
-      .finally(() => setProgress(null));
+  const start = () => {
+    setSteps(initialSteps());
+    void runPipeline(id, setSteps).catch((e: unknown) => console.error('Pipeline failed', e));
   };
 
-  // After STOP (status pending), or a reload mid-analysis (stale 'analysing'), analyse automatically.
+  // After STOP (pending), or a reload mid-run (stale 'analysing'), run the pipeline automatically.
+  const needsPipeline = !!set && !set.isDemo && (set.status === 'pending' || set.status === 'analysing');
   useEffect(() => {
-    if (needsAnalysis) runAnalysis();
-  }, [id, needsAnalysis]);
+    if (needsPipeline) start();
+  }, [id, needsPipeline]);
 
-  // Then transcribe once: any stored segment (ok, untranscribed or skipped) means it already ran.
-  const segments = useLiveQuery(() => db.segments.where('setId').equals(id).sortBy('start'), [id]);
-  const [tProgress, setTProgress] = useState<number | null>(null);
-  const [tState, setTState] = useState<'idle' | 'key_not_set' | 'error'>('idle');
-  const needsTranscript = !!set && !set.isDemo && set.status === 'ready' && segments?.length === 0;
-  const runTranscription = async () => {
-    setTState('idle');
-    const health = await fetchHealth();
-    if (!health.stt[health.sttDefault]) return setTState('key_not_set');
-    setTProgress(0);
-    try {
-      await transcribeSet(id, setTProgress);
-    } catch (e) {
-      setTState(e instanceof KeyNotSetError ? 'key_not_set' : 'error');
-      console.error('Transcription failed', e);
-    } finally {
-      setTProgress(null);
-    }
-  };
-  useEffect(() => {
-    if (needsTranscript) void runTranscription();
-  }, [id, needsTranscript]);
+  const summary = useMemo(
+    () =>
+      set && laughs && jokes
+        ? summarize({
+            durationSec: analysis?.durationSec ?? set.durationSec,
+            crowdSize: set.crowdSize,
+            jokes,
+            laughs,
+            segments,
+            frames: analysis?.frames,
+            hopSec: analysis?.hopSec,
+          })
+        : null,
+    [set, laughs, jokes, segments, analysis],
+  );
 
   // Loading; the demo may still be seeding on a first visit.
   if (set === undefined || (set === null && id === 'demo')) return null;
@@ -88,72 +84,52 @@ export function SetPage() {
       </section>
     );
 
-  const facts: [string, string][] = [
-    ['Date', new Date(set.createdAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })],
-    ['Duration', mmss(set.durationSec)],
-    ['Crowd', set.crowdSize ? `${set.crowdSize} log` : '—'],
-    ['Laughs', laughs ? String(laughs.length) : '—'],
-  ];
+  const running = set.status === 'pending' || set.status === 'analysing';
   const seek = (t: number) => {
     if (!audio.current) return;
     audio.current.currentTime = t;
     void audio.current.play().catch(() => {});
   };
+  const canSeek = audioUrl ? seek : undefined;
+  const transcribed = segments?.some((s) => s.status !== 'skipped');
+  const keyNow = !!health?.stt[health.sttDefault];
 
   return (
-    <article className="flex flex-col gap-5">
+    <article className="flex flex-col gap-5 pb-10">
       <header>
         <h1 className="text-2xl font-bold">{[set.venue, set.area].filter(Boolean).join(', ') || 'Untitled set'}</h1>
-        {Number.isFinite(set.roomBaselineDb) && (
-          <div className="mt-2">
-            <RoomChip baseline={set.roomBaselineDb} />
-          </div>
-        )}
+        <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted">
+          {new Date(set.createdAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}
+          {Number.isFinite(set.roomBaselineDb) && <RoomChip baseline={set.roomBaselineDb} />}
+          {set.isDemo && demoMeta && <span className="rounded bg-haldi/15 px-2 py-0.5 text-xs font-medium text-haldi">{demoMeta.label}</span>}
+        </div>
       </header>
 
-      {progress !== null && (
-        <div aria-live="polite" className="rounded-xl border border-line bg-panel p-4">
-          <p>
-            {S.stepLaughs} <span className="text-muted">{Math.round(progress * 100)}%</span>
-          </p>
-          <div className="mt-2 h-2 rounded bg-line">
-            <div className="h-2 rounded bg-haldi transition-[width]" style={{ width: `${progress * 100}%` }} />
-          </div>
-        </div>
-      )}
+      {(running || steps) && steps && <PipelineProgress steps={steps} finished={!running} />}
 
-      {(failure || set.status === 'error') && progress === null && (
+      {set.status === 'error' && !running && (
         <div role="alert" className="rounded-xl border border-dead/50 bg-dead/10 p-4 text-sm">
-          <p>Analysis failed{failure ? `: ${failure}` : ''}.</p>
-          <button type="button" onClick={runAnalysis} className="mt-2 rounded-lg bg-dead px-3 py-2 font-semibold text-white">
+          <p>Analysis failed. {steps?.laughs.note}</p>
+          <button type="button" onClick={start} className="mt-2 rounded-lg bg-dead px-3 py-2 font-semibold text-white">
             Retry
           </button>
         </div>
       )}
 
-      {tProgress !== null && (
-        <div aria-live="polite" className="rounded-xl border border-line bg-panel p-4">
-          <p>
-            {S.stepTranscribe} <span className="text-muted">{Math.round(tProgress * 100)}%</span>
-          </p>
-          <div className="mt-2 h-2 rounded bg-line">
-            <div className="h-2 rounded bg-haldi transition-[width]" style={{ width: `${tProgress * 100}%` }} />
-          </div>
+      {!running && summary && <SummaryBar summary={summary} crowdSize={set.crowdSize} />}
+
+      {!running && segments && !transcribed && !set.isDemo && (
+        <div className="rounded-xl border border-dashed border-line p-4 text-center text-muted">
+          <p>{keyNow ? 'Transcript unavailable' : S.transcriptUnavailable}</p>
+          {keyNow && set.status === 'ready' && (
+            <button type="button" onClick={start} className="mt-2 rounded-lg bg-haldi px-3 py-2 font-semibold text-ink">
+              {S.transcribeNow}
+            </button>
+          )}
         </div>
       )}
-      {tState === 'key_not_set' && (
-        <p className="rounded-xl border border-dashed border-line p-4 text-center text-muted">{S.transcriptUnavailable}</p>
-      )}
-      {tState === 'error' && (
-        <div role="alert" className="rounded-xl border border-dead/50 bg-dead/10 p-4 text-sm">
-          <p>Transcription failed.</p>
-          <button type="button" onClick={() => void runTranscription()} className="mt-2 rounded-lg bg-dead px-3 py-2 font-semibold text-white">
-            Retry
-          </button>
-        </div>
-      )}
-      {segments && segments.some((s) => s.status !== 'skipped') && (
-        <Transcript segments={segments} currentTime={audioUrl ? time : undefined} onSeek={audioUrl ? seek : undefined} />
+      {segments && transcribed && (
+        <Transcript segments={segments} currentTime={audioUrl ? time : undefined} onSeek={canSeek} deadZones={summary?.deadZones} />
       )}
 
       {laughs && (analysis || set.isDemo) && (
@@ -162,11 +138,11 @@ export function SetPage() {
           peaks={analysis?.peaks ?? []}
           peaksPerSec={analysis?.peaksPerSec ?? 1}
           events={laughs}
+          deadZones={summary?.deadZones}
           currentTime={audioUrl ? time : undefined}
-          onSeek={audioUrl ? seek : undefined}
+          onSeek={canSeek}
         />
       )}
-
       {audioUrl && (
         <audio
           ref={audio}
@@ -178,35 +154,24 @@ export function SetPage() {
         />
       )}
 
-      <dl className="grid grid-cols-2 gap-3 rounded-xl border border-line bg-panel p-4 text-sm">
-        {facts.map(([k, v]) => (
-          <div key={k}>
-            <dt className="text-muted">{k}</dt>
-            <dd className="font-medium">{v}</dd>
-          </div>
-        ))}
-      </dl>
-
-      {laughs && laughs.length > 0 && (
-        <ol className="flex flex-col gap-1 rounded-xl border border-line bg-panel p-4 text-sm" aria-label="Laughs">
-          {laughs.map((l) => (
-            <li key={l.id}>
-              <button type="button" className="text-left disabled:cursor-default" disabled={!audioUrl} onClick={() => seek(l.start)}>
-                <span className="tabular-nums text-muted">{mmss(l.start)}</span> · {strengthOf(l)} ·{' '}
-                {(l.end - l.start).toFixed(1)} s · +{l.peakDbAboveRoom.toFixed(0)} dB
-                {l.kind === 'applause' && ' · applause'}
-                {l.uncertain && <span className="text-muted"> · uncertain</span>}
-              </button>
-            </li>
+      {!running && summary && jokes && (
+        <section aria-label="Jokes" className="flex flex-col gap-3">
+          <h2 className="flex items-center gap-2 text-lg font-semibold">
+            Jokes {summary.lowConfidence && <LowConfidenceBadge />}
+          </h2>
+          {jokes.length === 0 && <p className="text-muted">{S.noJokes}</p>}
+          {jokes.map((j, i) => (
+            <JokeCard
+              key={j.id}
+              joke={j}
+              score={summary.scores[i]!}
+              laughs={laughs?.filter((l) => j.laughIds.includes(l.id)) ?? []}
+              lowConfidence={summary.lowConfidence}
+              onPlay={canSeek && (() => canSeek(Math.max(0, (laughs?.find((l) => l.id === j.laughIds[0])?.start ?? j.end) - 6)))}
+            />
           ))}
-        </ol>
+        </section>
       )}
-
-      {set.status === 'ready' && laughs?.length === 0 && (
-        <p className="text-center text-muted">Koi laugh nahi mila. Lab mein thresholds check karo.</p>
-      )}
-
-      {set.isDemo && <p className="rounded-xl border border-dashed border-line p-4 text-center text-muted">{S.demoReportSoon}</p>}
     </article>
   );
 }

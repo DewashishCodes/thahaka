@@ -6,6 +6,8 @@ export interface DemoMeta {
   key: 'demo';
   version: string;
   label: string;
+  /** URL of the demo recording, if the bundle has one. */
+  audio?: string;
 }
 
 export const db = new Dexie('thahaka') as Dexie & {
@@ -38,17 +40,19 @@ export async function seedDemo(): Promise<void> {
   const current = await db.meta.get('demo');
   if (current?.version === bundle.version && (await db.sets.get(bundle.set.id))) return;
 
-  await db.transaction('rw', [db.sets, db.laughs, db.segments, db.jokes, db.meta], async () => {
+  await db.transaction('rw', [db.sets, db.laughs, db.segments, db.jokes, db.meta, db.analyses], async () => {
     const id = bundle.set.id;
     await Promise.all([
       db.laughs.where('setId').equals(id).delete(),
       db.segments.where('setId').equals(id).delete(),
       db.jokes.where('setId').equals(id).delete(),
+      db.analyses.delete(id),
     ]);
     await db.sets.put(bundle.set);
     await db.laughs.bulkPut(bundle.laughs);
     await db.segments.bulkPut(bundle.segments);
     await db.jokes.bulkPut(bundle.jokes);
-    await db.meta.put({ key: 'demo', version: bundle.version, label: bundle.label });
+    if (bundle.analysis) await db.analyses.put({ ...bundle.analysis, setId: id });
+    await db.meta.put({ key: 'demo', version: bundle.version, label: bundle.label, audio: bundle.audio });
   });
 }
