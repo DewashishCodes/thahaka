@@ -16,9 +16,13 @@
     "esbuild@0.28.2": true
   },
   "devDependencies": {
+    "concurrently": "^9.2.5",
     "vitest": "^4.1.12"
   },
   "scripts": {
+    "build": "npm run build -w client && npm run build -w server",
+    "start": "node server/dist/index.js",
+    "dev": "concurrently -k -n server,client -c yellow,cyan \"npm run dev -w server\" \"npm run dev -w client\"",
     "test": "vitest run"
   }
 }
