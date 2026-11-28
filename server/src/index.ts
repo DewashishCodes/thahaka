@@ -1,11 +1,32 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import express from 'express';
 import { getHealth } from './health';
 
 const app = express();
 const port = Number(process.env.PORT) || 3000;
+// Same relative path from server/src (dev) and server/dist (bundle).
+const clientDist = path.resolve(__dirname, '../../client/dist');
+const indexHtml = path.join(clientDist, 'index.html');
 
 app.get('/api/health', (_req, res) => {
   res.json(getHealth(process.env));
+});
+
+app.use('/api', (_req, res) => {
+  res.status(404).json({ error: 'not_found' });
+});
+
+app.use(express.static(clientDist, { index: false }));
+
+// SPA fallback: any other GET returns index.html so client routes survive a refresh.
+app.use((req, res, next) => {
+  if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+  if (!fs.existsSync(indexHtml)) {
+    res.status(503).type('text').send('Client not built. Run `npm run build`, or use `npm run dev` and open http://localhost:5173.');
+    return;
+  }
+  res.sendFile(indexHtml);
 });
 
 app.listen(port, () => {
