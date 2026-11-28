@@ -60,6 +60,15 @@ describe('planChunks', () => {
     expect(chunks[2]!.skip).toBe(false);
   });
 
+  it('uncertain laughs cut but do not cause skipping until confirmed', () => {
+    const f = [...secs(8, talk), ...secs(10, talk)];
+    const unsure = [{ start: 8, end: 18, uncertain: true, confirmed: null }];
+    const chunks = planChunks(f, unsure, BASE, dur(f));
+    expect(chunks.map((c) => c.start)).toEqual([0, 8]);
+    expect(chunks[1]!.skip).toBe(false);
+    expect(planChunks(f, [{ ...unsure[0]!, confirmed: true }], BASE, dur(f))[1]!.skip).toBe(true);
+  });
+
   it('skips a silent stretch', () => {
     const f = [...secs(10, talk), ...secs(20, pause)];
     const chunks = planChunks(f, [], BASE, dur(f));

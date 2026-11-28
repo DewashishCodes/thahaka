@@ -13,6 +13,8 @@ interface LaughSpan {
   end: number;
   /** Rejected laughs (false) don't cut. */
   confirmed?: boolean | null;
+  /** Unconfirmed uncertain laughs still cut, but don't count as laughter for skipping (energy mode flags speech). */
+  uncertain?: boolean;
 }
 
 const EPS = 0.05;
@@ -23,6 +25,7 @@ const EPS = 0.05;
  * - Between laughs, chunks stay <= CHUNKS.maxSec, cutting at the latest pause
  *   (speech < 0.3 and dB < baseline + 3 for >= 0.4 s), or hard at maxSec if there is none.
  * - A chunk is skipped when more than CHUNKS.skipFraction of its frames are laughter or silence.
+ *   Only certain or confirmed laughs count as laughter here: the energy-only detector marks loud speech as uncertain.
  */
 export function planChunks(
   frames: FrameScores[],
@@ -34,6 +37,7 @@ export function planChunks(
   const centre = (i: number) => i * hopSec + LAUGHS.frameSec / 2;
   const isPause = (f: FrameScores) => f.speech < CHUNKS.pauseSpeechMax && f.db < baseline + CHUNKS.pauseDbAbove;
   const kept = laughs.filter((l) => l.confirmed !== false);
+  const sure = kept.filter((l) => l.confirmed === true || !l.uncertain);
 
   // Pause cut points: the middle of each run of pause frames lasting >= pauseMinSec.
   const pauseCuts: number[] = [];
@@ -71,7 +75,7 @@ export function planChunks(
       const t = centre(i);
       if (t < start || t >= end) return;
       total++;
-      if (isPause(f) || kept.some((l) => t >= l.start && t < l.end)) dead++;
+      if (isPause(f) || sure.some((l) => t >= l.start && t < l.end)) dead++;
     });
     return { start, end, skip: total > 0 && dead / total > CHUNKS.skipFraction };
   });
