@@ -109,6 +109,25 @@ export interface DemoBundle {
   jokes: Joke[];
 }
 
+/** POST /api/transcribe success response. */
+export interface TranscribeResponse {
+  text: string;
+  /** Roman-script text when `text` is Devanagari and transliteration ran. */
+  textRoman?: string;
+  provider: SttProviderName;
+  ms: number;
+}
+
+/**
+ * POST /api/transcribe error body. Retryable errors (429, provider 5xx, timeouts) carry a Retry-After header;
+ * anything without one should not be retried.
+ */
+export interface TranscribeError {
+  error: 'key_not_set' | 'bad_request' | 'rate_limited' | 'provider_error';
+  provider?: SttProviderName;
+  detail?: string;
+}
+
 /** GET /api/health response (PLAN Phase 0, task 3). */
 export interface Health {
   stt: Record<SttProviderName, boolean>;

@@ -2,6 +2,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import express from 'express';
 import { getHealth } from './health';
+import { transcribeRouter } from './transcribe';
+
+// npm start without Docker: read .env from the repo root if it exists (Docker passes env vars instead).
+const envFile = path.resolve(__dirname, '../../.env');
+if (fs.existsSync(envFile)) process.loadEnvFile(envFile);
 
 const app = express();
 const port = Number(process.env.PORT) || 3000;
@@ -12,6 +17,8 @@ const indexHtml = path.join(clientDist, 'index.html');
 app.get('/api/health', (_req, res) => {
   res.json(getHealth(process.env));
 });
+
+app.use(transcribeRouter());
 
 app.use('/api', (_req, res) => {
   res.status(404).json({ error: 'not_found' });
