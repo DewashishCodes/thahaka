@@ -1,4 +1,4 @@
-import { StrictMode } from 'react';
+import { lazy, StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Route, Routes } from 'react-router';
 import './index.css';
@@ -8,6 +8,9 @@ import { Home } from './pages/Home';
 import { Placeholder } from './pages/Placeholder';
 import { Record } from './pages/Record';
 import { SetPage } from './pages/SetPage';
+
+// TF.js (~800 kB) only loads on pages that analyse audio.
+const Lab = lazy(() => import('./pages/Lab').then((m) => ({ default: m.Lab })));
 
 // The demo set must exist even with no keys and no network to providers.
 seedDemo().catch((err) => console.error('Demo seed failed', err));
@@ -20,7 +23,14 @@ createRoot(document.getElementById('root')!).render(
           <Route index element={<Home />} />
           <Route path="record" element={<Record />} />
           <Route path="set/:id" element={<SetPage />} />
-          <Route path="lab" element={<Placeholder title="Lab" phase={2} />} />
+          <Route
+            path="lab"
+            element={
+              <Suspense fallback={<p className="text-muted">Loading Lab…</p>}>
+                <Lab />
+              </Suspense>
+            }
+          />
           <Route path="joke/:key" element={<Placeholder title="Joke history" phase={6} />} />
           <Route path="*" element={<Placeholder title="Page not found" />} />
         </Route>

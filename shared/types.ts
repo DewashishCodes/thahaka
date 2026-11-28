@@ -75,6 +75,8 @@ export interface Joke {
 export interface Analysis {
   setId: string;
   detector: 'yamnet' | 'energy';
+  /** TF.js backend used (webgl, cpu); empty for energy-only. */
+  backend: string;
   /** Baseline used for the dB gate. */
   baselineDb: number;
   durationSec: number;

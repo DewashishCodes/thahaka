@@ -5,7 +5,7 @@ import type { Analysis, Laugh } from '@thahaka/shared/types';
 import { db } from '../db';
 import { loadSetAudio } from '../sets';
 import { decodeTo16kMono, peaks } from './decode';
-import { energyFrames, yamnetFrames } from './yamnet';
+import { energyFrames, yamnetBackend, yamnetFrames } from './yamnet';
 
 export const PEAKS_PER_SEC = 20;
 
@@ -31,9 +31,11 @@ export async function analyseAudio(
   onProgress?.(0.05);
   let detector = LAUGHS.detector;
   let frames: FrameScores[];
+  let backend = '';
   if (detector === 'yamnet') {
     try {
       frames = await yamnetFrames(wave, (f) => onProgress?.(0.05 + f * 0.95));
+      backend = await yamnetBackend();
     } catch (err) {
       console.warn('YAMNet unavailable, using energy-only detector', err);
       detector = 'energy';
@@ -43,6 +45,7 @@ export async function analyseAudio(
   onProgress?.(1);
   return {
     detector,
+    backend,
     baselineDb: knownBaseline !== null && Number.isFinite(knownBaseline) ? knownBaseline : fallbackBaseline(frames),
     durationSec: wave.length / LAUGHS.sampleRate,
     hopSec: LAUGHS.hopSec,
