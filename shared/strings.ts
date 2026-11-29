@@ -112,6 +112,9 @@ export const S = {
 
   // §8 failure handling
   processingWhenOnline: 'Processing when online',
+  offlineSaved: 'Set phone mein save hai. Internet aate hi analysis apne aap shuru hoga.',
+  someUntranscribed: (n: number) => `${n} hisse transcribe nahi ho paaye.`,
+  retryTranscribe: 'Dobara transcribe karo',
   recoverPrompt: 'Last set recover karein?',
   recoverYes: 'Haan, recover karo',
   recoverNo: 'Nahi, delete karo',

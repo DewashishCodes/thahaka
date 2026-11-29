@@ -5,7 +5,7 @@ import { debriefFor } from '@thahaka/shared/debrief';
 import { summarize } from '@thahaka/shared/metrics';
 import { S } from '@thahaka/shared/strings';
 import type { Health } from '@thahaka/shared/types';
-import { initialSteps, runPipeline, type PipelineSteps } from '../analysis/pipeline';
+import { initialSteps, retranscribe, runPipeline, type PipelineSteps } from '../analysis/pipeline';
 import { fixDuration } from '../audio/fixDuration';
 import { LaughPlot } from '../components/LaughPlot';
 import { JokeCard, LowConfidenceBadge, PipelineProgress, SummaryBar } from '../components/Report';
@@ -15,6 +15,7 @@ import { VoiceCommands } from '../components/VoiceCommands';
 import { db } from '../db';
 import { fetchHealth } from '../health';
 import { exportSetForDemo, loadSetAudio } from '../sets';
+import { useOnline } from '../useOnline';
 import type { SelectedWord } from '../voice/execute';
 import { speak, stopSpeaking, type Voice } from '../voice/speak';
 
@@ -32,6 +33,7 @@ export function SetPage() {
   const [health, setHealth] = useState<Health | null>(null);
   const [time, setTime] = useState(0);
   const audio = useRef<HTMLAudioElement>(null);
+  const online = useOnline();
   const [voice, setVoice] = useState<Voice | null>(null);
   const [speaking, setSpeaking] = useState(false);
   const spoken = useRef(false);
@@ -60,10 +62,13 @@ export function SetPage() {
   };
 
   // After STOP (pending), or a reload mid-run (stale 'analysing'), run the pipeline automatically.
+  // Offline, the set waits as 'pending' and runs on the 'online' event (PRD §8).
   const needsPipeline = !!set && !set.isDemo && (set.status === 'pending' || set.status === 'analysing');
   useEffect(() => {
-    if (needsPipeline) start();
-  }, [id, needsPipeline]);
+    if (!needsPipeline) return;
+    if (online) start();
+    else void db.sets.update(id, { status: 'pending' });
+  }, [id, needsPipeline, online]);
 
   const summary = useMemo(
     () =>
@@ -112,7 +117,9 @@ export function SetPage() {
       </section>
     );
 
-  const running = set.status === 'pending' || set.status === 'analysing';
+  const waitingOffline = set.status === 'pending' && !online && !steps;
+  const running = !waitingOffline && (set.status === 'pending' || set.status === 'analysing');
+  const untranscribed = segments?.filter((s) => s.status === 'untranscribed').length ?? 0;
   const seek = (t: number) => {
     if (!audio.current) return;
     audio.current.currentTime = t;
@@ -132,6 +139,13 @@ export function SetPage() {
           {set.isDemo && demoMeta && <span className="rounded bg-haldi/15 px-2 py-0.5 text-xs font-medium text-haldi">{demoMeta.label}</span>}
         </div>
       </header>
+
+      {waitingOffline && (
+        <div role="status" className="rounded-xl border border-haldi/50 bg-haldi/10 p-4">
+          <p className="font-semibold text-haldi">{S.processingWhenOnline}</p>
+          <p className="mt-1 text-sm text-muted">{S.offlineSaved}</p>
+        </div>
+      )}
 
       {(running || steps) && steps && <PipelineProgress steps={steps} finished={!running} />}
 
@@ -172,6 +186,21 @@ export function SetPage() {
               {S.transcribeNow}
             </button>
           )}
+        </div>
+      )}
+      {!running && untranscribed > 0 && keyNow && online && (
+        <div role="status" className="flex items-center justify-between gap-3 rounded-xl border border-dashed border-line p-3 text-sm">
+          <span className="text-muted">{S.someUntranscribed(untranscribed)}</span>
+          <button
+            type="button"
+            onClick={() => {
+              setSteps(initialSteps());
+              void retranscribe(id, setSteps).catch((e: unknown) => console.error('Pipeline failed', e));
+            }}
+            className="min-h-11 shrink-0 rounded-lg bg-haldi px-3 font-semibold text-ink"
+          >
+            {S.retryTranscribe}
+          </button>
         </div>
       )}
       {segments && transcribed && (

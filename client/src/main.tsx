@@ -2,6 +2,7 @@ import { lazy, StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Route, Routes } from 'react-router';
 import './index.css';
+import { watchOnline } from './analysis/pipeline';
 import { seedDemo } from './db';
 import { Layout } from './Layout';
 import { Home } from './pages/Home';
@@ -14,6 +15,8 @@ const Lab = lazy(() => import('./pages/Lab').then((m) => ({ default: m.Lab })));
 
 // The demo set must exist even with no keys and no network to providers.
 seedDemo().catch((err) => console.error('Demo seed failed', err));
+// Sets stopped while offline are analysed as soon as the app is online (PRD §8).
+watchOnline();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

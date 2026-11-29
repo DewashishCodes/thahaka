@@ -102,18 +102,51 @@ export async function buildJokes(setId: string, useLlm: boolean): Promise<'llm' 
   return source;
 }
 
-const running = new Map<string, Promise<void>>();
+const running = new Map<string, { job: Promise<void>; listeners: Set<(s: PipelineSteps) => void>; last: PipelineSteps }>();
 
 /**
  * PRD Step 5: laughs -> transcribe -> jokes -> ready. Each step is independent: a failed or skipped step
  * never blocks the next. Steps whose output already exists are not redone (safe after a reload).
+ * A second caller for the same set joins the running job and gets its progress too.
  */
 export function runPipeline(setId: string, onSteps: (s: PipelineSteps) => void): Promise<void> {
   const existing = running.get(setId);
-  if (existing) return existing;
-  const job = run(setId, onSteps).finally(() => running.delete(setId));
-  running.set(setId, job);
-  return job;
+  if (existing) {
+    existing.listeners.add(onSteps);
+    onSteps(existing.last);
+    return existing.job;
+  }
+  const entry = { job: Promise.resolve(), listeners: new Set([onSteps]), last: initialSteps() };
+  entry.job = run(setId, (s) => {
+    entry.last = s;
+    entry.listeners.forEach((l) => l(s));
+  }).finally(() => running.delete(setId));
+  running.set(setId, entry);
+  return entry.job;
+}
+
+/**
+ * PRD §8 offline row: sets saved while offline stay 'pending' ("Processing when online"). This runs them,
+ * in the background, when the app loads online and on every 'online' event.
+ */
+export async function processPendingSets(): Promise<void> {
+  if (!navigator.onLine) return;
+  const pending = await db.sets.where('status').equals('pending').toArray();
+  for (const set of pending) if (!set.isDemo) await runPipeline(set.id, () => {}).catch((e: unknown) => console.error('Pipeline failed', e));
+}
+
+export function watchOnline(): () => void {
+  const go = () => void processPendingSets();
+  window.addEventListener('online', go);
+  go();
+  return () => window.removeEventListener('online', go);
+}
+
+/** Drops the transcript and the joke split, then reruns the pipeline (after untranscribed chunks or a new key). */
+export async function retranscribe(setId: string, onSteps: (s: PipelineSteps) => void): Promise<void> {
+  await db.segments.where('setId').equals(setId).delete();
+  await db.sets.update(setId, { status: 'pending' });
+  return runPipeline(setId, onSteps);
 }
 
 async function run(setId: string, onSteps: (s: PipelineSteps) => void) {
