@@ -1,0 +1,27 @@
+# Render Blueprint (https://render.com/docs/blueprint-spec). NOT deployed yet: see docs/DEPLOY.md.
+# One free Docker web service built from ./Dockerfile. Render injects PORT; the server reads it.
+services:
+  - type: web
+    name: thahaka
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeploy: false
+    envVars:
+      # Keys are entered in the Render dashboard when the Blueprint is applied (sync: false = never in git).
+      - key: BODHAN_API_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: SARVAM_API_KEY
+        sync: false
+      - key: STT_PROVIDER
+        value: bodhan
+      - key: TTS_PROVIDER
+        value: bodhan
+      - key: TRANSLITERATE
+        value: "true"
+      - key: LLM_MODEL
+        value: openai/gpt-oss-20b
