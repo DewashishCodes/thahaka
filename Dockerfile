@@ -7,7 +7,8 @@ COPY package.json package-lock.json ./
 COPY client/package.json client/
 COPY server/package.json server/
 COPY shared/package.json shared/
-RUN npm ci
+# npm can crash with "Exit handler never called!" and still exit 0 (seen behind a TLS proxy); fail here, not later.
+RUN npm ci --no-audit --no-fund && test -x node_modules/.bin/tsc && test -x node_modules/.bin/vite
 COPY . .
 RUN npm run build
 
