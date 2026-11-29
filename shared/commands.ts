@@ -243,3 +243,60 @@ export function describeCommand(c: Command): string {
 
 /** Merge and delete always ask first (PRD Step 8). */
 export const isDestructive = (c: Command) => c.intent === 'merge' || c.intent === 'delete';
+
+/** Loose arguments, as the LLM returns them (POST /api/command). */
+export interface CommandArgs {
+  joke?: number;
+  a?: number;
+  b?: number;
+  title?: string;
+  tag?: string;
+  note?: string;
+  real?: boolean;
+  word?: string;
+}
+
+/** Builds a checked Command from an intent and loose args, or null if the args don't fit the intent. */
+export function toCommand(intent: string, args: CommandArgs = {}): Command | null {
+  const n = (x: unknown) => (typeof x === 'number' && Number.isInteger(x) && x > 0 ? x : undefined);
+  const s = (x: unknown) => (typeof x === 'string' && x.trim() ? x.trim() : undefined);
+  let c: Command | null = null;
+  switch (intent) {
+    case 'rename':
+      c = n(args.joke) && s(args.title) ? { intent, joke: n(args.joke)!, title: s(args.title)! } : null;
+      break;
+    case 'merge':
+      c = n(args.a) && n(args.b) ? { intent, a: n(args.a)!, b: n(args.b)! } : null;
+      break;
+    case 'tag': {
+      const tag = s(args.tag)?.toLowerCase();
+      c = n(args.joke) && tag && (COMMANDS.tags as readonly string[]).includes(tag) ? { intent, joke: n(args.joke)!, tag: tag as JokeTag } : null;
+      break;
+    }
+    case 'note':
+      c = n(args.joke) && s(args.note) ? { intent, joke: n(args.joke)!, note: s(args.note)! } : null;
+      break;
+    case 'confirmLaugh':
+      c = n(args.joke) && typeof args.real === 'boolean' ? { intent, joke: n(args.joke)!, real: args.real } : null;
+      break;
+    case 'fixWord':
+      c = s(args.word) ? { intent, word: s(args.word)! } : null;
+      break;
+    case 'replay':
+      c = { intent };
+      break;
+    case 'delete':
+      c = n(args.joke) ? { intent, joke: n(args.joke)! } : null;
+      break;
+  }
+  return c && valid(c) ? c : null;
+}
+
+/** POST /api/command response (PRD §10). */
+export interface CommandResponse {
+  intent: Intent | 'none';
+  args: CommandArgs;
+  confidence: number;
+  alternatives: { intent: Intent | 'none'; args: CommandArgs; confidence: number }[];
+  model?: string;
+}

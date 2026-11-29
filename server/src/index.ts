@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import express from 'express';
+import { commandRouter } from './command';
 import { getHealth } from './health';
 import { segmentRouter } from './segment';
 import { transcribeRouter } from './transcribe';
@@ -23,6 +24,7 @@ app.get('/api/health', (_req, res) => {
 app.use(transcribeRouter());
 app.use(segmentRouter());
 app.use(ttsRouter());
+app.use(commandRouter());
 
 app.use('/api', (_req, res) => {
   res.status(404).json({ error: 'not_found' });
