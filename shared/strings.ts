@@ -83,6 +83,13 @@ export const S = {
   // Step 8: Voice edits
   commandNotUnderstood: "Samjha nahi. Bolo jaise: 'joke 3 ka naam … rakho'.",
   voiceNeedsChrome: 'Voice commands need Chrome',
+  holdToTalk: 'Daba ke bolo',
+  listening: 'Sun raha hoon…',
+  typeInstead: 'Type karo',
+  send: 'Bhejo',
+  speechMicBlocked: 'Mic blocked hai. Address bar se mic Allow karo, ya type karo.',
+  speechNetwork: 'Speech service tak nahi pahunch paaye. Type karke try karo.',
+  speechNothingHeard: 'Kuch suna nahi. Button daba ke rakho aur bolo.',
   undo: 'Undo',
 
   // Step 9: Across nights
