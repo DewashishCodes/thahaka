@@ -205,7 +205,7 @@ const EXAMPLES: [string, string][] = [
   ['Tag', 'Joke 7 ko rewrite tag karo (rewrite / keep / cut / new)'],
   ['Note', 'Joke 2 note: second line cut karna hai'],
   ['Laugh check', 'Joke 4 wala laugh real tha / fake tha'],
-  ['Word fix', 'Transcript → Word fix → word pe tap → “Galat hai, chai-wala bola tha”'],
+  ['Word fix', '✎ Word fix → word pe tap → “Galat hai, chai-wala bola tha”'],
   ['Debrief', 'Debrief dobara sunao'],
   ['Delete', 'Joke 9 hatao'],
   ['Haan / nahi', 'Merge aur delete se pehle poochenge: “haan” ya “nahi”'],
@@ -216,11 +216,11 @@ export function VoiceHelp() {
   return (
     <details className="text-sm">
       <summary className="cursor-pointer select-none py-1 text-muted">{S.voiceHelpTitle}</summary>
-      <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 rounded-xl border border-line bg-panel p-3">
+      <dl className="mt-2 grid max-h-[40vh] grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 overflow-y-auto rounded-xl border border-line bg-panel p-3">
         {EXAMPLES.map(([k, v]) => (
           <div key={k} className="contents">
             <dt className="text-muted">{k}</dt>
-            <dd>“{v}”</dd>
+            <dd>{v.includes('“') ? v : `“${v}”`}</dd>
           </div>
         ))}
       </dl>
