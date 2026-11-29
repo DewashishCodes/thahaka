@@ -34,6 +34,7 @@ India's open-mic scene runs on hundreds of shows a week, with crowds of 5–40 p
   | "Joke 9 hatao" → "haan" | Delete (always asks first) |
 
   The regex grammar runs first, with no key needed. Then the LLM (Groq) handles free-form phrasing. Two close readings show as two buttons, and anything else gets *"Samjha nahi. Bolo jaise: 'joke 3 ka naam … rakho'."* Every edit can be undone for 10 s.
+- **Offline-friendly PWA.** Installable from Chrome. After the first visit the app shell, the demo and the YAMNet model are cached, so it opens offline. A set stopped offline shows "Processing when online" and is analysed by itself when the network returns.
 - **Works with zero keys.** The demo set, laugh detection, the heuristic joke split, metrics, the browser-voice debrief and the regex voice commands all run without any API key. Each key-dependent step shows "key not set" and the rest still renders.
 - **Your data stays on your phone.** Sets live in the browser (IndexedDB). The server only relays chunks to the provider you chose, and keys never reach the browser.
 
