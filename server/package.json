@@ -7,6 +7,7 @@
     "build": "tsc --noEmit && esbuild src/index.ts --bundle --platform=node --target=node20 --outfile=dist/index.js --log-level=warning"
   },
   "devDependencies": {
+    "@types/compression": "^1.8.1",
     "@types/express": "^5.0.6",
     "@types/multer": "^2.3.0",
     "@types/node": "^26.6.11",
@@ -15,6 +16,7 @@
   },
   "dependencies": {
     "@thahaka/shared": "^0.0.0",
+    "compression": "^1.8.2",
     "express": "^5.3.0",
     "multer": "^2.5.0",
     "zod": "^4.6.7"

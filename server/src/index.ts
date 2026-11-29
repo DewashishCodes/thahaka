@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import compression from 'compression';
 import express from 'express';
 import { commandRouter } from './command';
 import { getHealth } from './health';
@@ -16,6 +17,9 @@ const port = Number(process.env.PORT) || 3000;
 // Same relative path from server/src (dev) and server/dist (bundle).
 const clientDist = path.resolve(__dirname, '../../client/dist');
 const indexHtml = path.join(clientDist, 'index.html');
+
+// gzip text responses (JS, CSS, JSON, the YAMNet model.json); audio and WAV pass through.
+app.use(compression());
 
 app.get('/api/health', (_req, res) => {
   res.json(getHealth(process.env));
