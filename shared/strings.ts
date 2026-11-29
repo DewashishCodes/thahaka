@@ -96,6 +96,14 @@ export const S = {
   speechNetwork: 'Speech service tak nahi pahunch paaye. Type karke try karo.',
   speechNothingHeard: 'Kuch suna nahi. Button daba ke rakho aur bolo.',
   undo: 'Undo',
+  undone: 'Undo ho gaya.',
+  cancelled: 'Theek hai, kuch nahi badla.',
+  yes: 'Haan',
+  no: 'Nahi',
+  yesOrNo: 'Haan ya nahi?',
+  whichOne: 'Kaunsa matlab tha?',
+  voiceHelpTitle: 'Voice commands ?',
+  wordFix: '✎ Word fix',
 
   // Step 9: Across nights
   verdictStrong: 'Strong joke',
