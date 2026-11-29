@@ -64,6 +64,8 @@ export const S = {
 
   // Step 6: Debrief
   replay: '▶ Replay',
+  stopSpeaking: '■ Stop',
+  browserVoiceNote: 'browser voice',
   noDeadZone: 'Koi dead zone nahi, badhiya.',
 
   // Step 7: Report

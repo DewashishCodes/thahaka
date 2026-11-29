@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link, useParams } from 'react-router';
+import { debriefFor } from '@thahaka/shared/debrief';
 import { summarize } from '@thahaka/shared/metrics';
 import { S } from '@thahaka/shared/strings';
 import type { Health } from '@thahaka/shared/types';
@@ -13,6 +14,7 @@ import { Transcript } from '../components/Transcript';
 import { db } from '../db';
 import { fetchHealth } from '../health';
 import { exportSetForDemo, loadSetAudio } from '../sets';
+import { speak, stopSpeaking, type Voice } from '../voice/speak';
 
 /** PRD Step 5 (analysis progress) and Step 7 (the report). */
 export function SetPage() {
@@ -28,6 +30,9 @@ export function SetPage() {
   const [health, setHealth] = useState<Health | null>(null);
   const [time, setTime] = useState(0);
   const audio = useRef<HTMLAudioElement>(null);
+  const [voice, setVoice] = useState<Voice | null>(null);
+  const [speaking, setSpeaking] = useState(false);
+  const spoken = useRef(false);
 
   useEffect(() => void fetchHealth().then(setHealth), []);
 
@@ -71,6 +76,25 @@ export function SetPage() {
         : null,
     [set, laughs, jokes, segments, analysis],
   );
+
+  const debriefText = summary ? debriefFor(summary) : '';
+  const sayDebrief = () => {
+    if (!debriefText) return;
+    audio.current?.pause();
+    setSpeaking(true);
+    void speak(debriefText)
+      .then(setVoice)
+      .finally(() => setSpeaking(false));
+  };
+
+  // PRD Step 6: speak the debrief as soon as the analysis that followed STOP finishes.
+  useEffect(() => {
+    if (steps && set?.status === 'ready' && debriefText && !spoken.current) {
+      spoken.current = true;
+      sayDebrief();
+    }
+  }, [steps, set?.status, debriefText]);
+  useEffect(() => () => stopSpeaking(), []);
 
   // Loading; the demo may still be seeding on a first visit.
   if (set === undefined || (set === null && id === 'demo')) return null;
@@ -117,6 +141,24 @@ export function SetPage() {
       )}
 
       {!running && summary && <SummaryBar summary={summary} crowdSize={set.crowdSize} />}
+
+      {!running && summary && (
+        <section aria-label="Debrief" className="flex items-start gap-3 rounded-xl border border-line bg-panel p-4">
+          <button
+            type="button"
+            onClick={speaking ? () => (stopSpeaking(), setSpeaking(false)) : sayDebrief}
+            className="min-h-12 shrink-0 rounded-xl bg-haldi px-4 font-semibold text-ink"
+          >
+            {speaking ? S.stopSpeaking : S.replay}
+          </button>
+          <div className="text-sm">
+            <p className="text-xs uppercase tracking-wide text-muted">
+              Debrief{voice && voice !== 'none' && ` · ${voice === 'bodhan' ? 'Bodhan voice' : S.browserVoiceNote}`}
+            </p>
+            <p aria-live="polite">{debriefText}</p>
+          </div>
+        </section>
+      )}
 
       {!running && segments && !transcribed && !set.isDemo && (
         <div className="rounded-xl border border-dashed border-line p-4 text-center text-muted">
