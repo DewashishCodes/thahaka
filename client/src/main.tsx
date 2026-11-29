@@ -18,6 +18,11 @@ seedDemo().catch((err) => console.error('Demo seed failed', err));
 // Sets stopped while offline are analysed as soon as the app is online (PRD §8).
 watchOnline();
 
+// PWA: the app shell and the YAMNet model are cached so the app opens offline (production builds only).
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => void navigator.serviceWorker.register('/sw.js').catch((e: unknown) => console.warn('SW failed', e)));
+}
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
