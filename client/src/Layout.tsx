@@ -14,11 +14,11 @@ export function Layout() {
       <main className="flex-1">
         <Outlet />
       </main>
-      <footer className="flex gap-4 py-6 text-sm text-muted">
-        <Link to="/lab" className="hover:text-neutral-100">
+      <footer className="flex gap-2 py-4 text-sm text-muted">
+        <Link to="/lab" className="inline-flex min-h-11 items-center px-2 hover:text-neutral-100">
           Lab
         </Link>
-        <a href="https://github.com/DewashishCodes/thahaka" className="hover:text-neutral-100">
+        <a href="https://github.com/DewashishCodes/thahaka" className="inline-flex min-h-11 items-center px-2 hover:text-neutral-100">
           GitHub
         </a>
       </footer>

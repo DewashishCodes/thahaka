@@ -99,7 +99,7 @@ export function RoomRelativeHelp() {
           e.stopPropagation();
           setOpen(!open);
         }}
-        className="ml-1 inline-flex h-5 w-5 items-center justify-center rounded-full border border-line text-xs text-muted"
+        className="relative ml-1 inline-flex h-6 w-6 items-center justify-center rounded-full border border-line text-xs text-muted before:absolute before:-inset-3 before:content-['']"
       >
         ?
       </button>

@@ -19,6 +19,7 @@ export function Home() {
 
   return (
     <div className="flex flex-col gap-6">
+      <h1 className="sr-only">Thahaka: stand-up set analyser</h1>
       <ProviderChips />
 
       {unfinished && <RecoverPrompt key={unfinished.id} set={unfinished} />}

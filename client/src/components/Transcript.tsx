@@ -37,7 +37,7 @@ export function Transcript({
               setOriginal(false);
               onSelectWord(null);
             }}
-            className={`rounded-full border px-3 py-1 text-xs ${fixing ? 'border-haldi text-haldi' : 'border-line text-muted'}`}
+            className={`min-h-10 rounded-full border px-3 text-xs ${fixing ? 'border-haldi text-haldi' : 'border-line text-muted'}`}
             aria-pressed={fixing}
           >
             {S.wordFix}
@@ -47,7 +47,7 @@ export function Transcript({
           <button
             type="button"
             onClick={() => setOriginal(!original)}
-            className="rounded-full border border-line px-3 py-1 text-xs text-muted"
+            className="min-h-10 rounded-full border border-line px-3 text-xs text-muted"
             aria-pressed={original}
           >
             {original ? 'Roman' : 'Original script'}

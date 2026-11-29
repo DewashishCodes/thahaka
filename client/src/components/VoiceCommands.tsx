@@ -215,7 +215,7 @@ const EXAMPLES: [string, string][] = [
 export function VoiceHelp() {
   return (
     <details className="text-sm">
-      <summary className="cursor-pointer select-none py-1 text-muted">{S.voiceHelpTitle}</summary>
+      <summary className="flex min-h-11 cursor-pointer select-none items-center text-muted">{S.voiceHelpTitle}</summary>
       <dl className="mt-2 grid max-h-[40vh] grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 overflow-y-auto rounded-xl border border-line bg-panel p-3">
         {EXAMPLES.map(([k, v]) => (
           <div key={k} className="contents">

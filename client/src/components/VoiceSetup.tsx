@@ -71,7 +71,7 @@ export function VoiceSetup() {
           {reply}
         </p>
       )}
-      <dl className="grid grid-cols-2 gap-2 text-sm">
+      <div className="grid grid-cols-2 gap-2 text-sm">
         {FIELDS.map((f) => (
           <label key={f.key} className="flex flex-col gap-1">
             <span className="text-xs text-muted">{f.label}</span>
@@ -85,7 +85,7 @@ export function VoiceSetup() {
             />
           </label>
         ))}
-      </dl>
+      </div>
     </section>
   );
 }

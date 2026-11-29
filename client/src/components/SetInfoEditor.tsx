@@ -9,7 +9,7 @@ export function SetInfoEditor({ set }: { set: ComedySet }) {
   const [open, setOpen] = useState(false);
   if (!open)
     return (
-      <button type="button" onClick={() => setOpen(true)} className="min-h-9 rounded-full border border-line px-3 text-xs text-muted">
+      <button type="button" onClick={() => setOpen(true)} className="min-h-11 rounded-full border border-line px-3 text-xs text-muted">
         {S.editSetInfo}
       </button>
     );
