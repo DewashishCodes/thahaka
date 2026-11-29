@@ -4,6 +4,7 @@ import { S } from '@thahaka/shared/strings';
 import { ProviderChips } from '../components/ProviderChips';
 import { RecoverPrompt } from '../components/RecoverPrompt';
 import { SetCard } from '../components/SetCard';
+import { VoiceSetup } from '../components/VoiceSetup';
 import { db } from '../db';
 
 export function Home() {
@@ -21,6 +22,8 @@ export function Home() {
       <ProviderChips />
 
       {unfinished && <RecoverPrompt key={unfinished.id} set={unfinished} />}
+
+      <VoiceSetup />
 
       <Link
         to="/record"

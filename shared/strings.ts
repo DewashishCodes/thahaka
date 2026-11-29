@@ -23,6 +23,9 @@ export const S = {
   browserVoice: 'browser',
 
   // Step 2: Voice setup
+  setupTitle: 'Aaj ka set',
+  setupHint: '🎤 daba ke bolo: venue, area, kitne log, kaunsi language. Galti ho toh dobara bolo ("crowd bees hai") ya tap karke badlo.',
+  setupMic: 'Venue, crowd batao',
   setupConfirmTail: 'Phone ko stage ki taraf rakho.',
   setupNotUnderstood: "Samjha nahi. Bolo jaise: 'Canvas, Bandra, 15 log, Hinglish'.",
 

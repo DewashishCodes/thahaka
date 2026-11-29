@@ -1,12 +1,16 @@
+import type { SetupInfo } from '@thahaka/shared/setupParser';
 import type { Analysis, ComedySet, Joke, Laugh, Segment } from '@thahaka/shared/types';
 import { db } from './db';
 
 /** Creates the Set row at START, status 'recording'. Baseline is NaN until measured (skipped room check). */
-export async function createSet(roomBaselineDb: number | null): Promise<string> {
+export async function createSet(roomBaselineDb: number | null, setup: SetupInfo = {}): Promise<string> {
   const set: ComedySet = {
     id: crypto.randomUUID(),
     createdAt: Date.now(),
-    languages: [],
+    venue: setup.venue,
+    area: setup.area,
+    crowdSize: setup.crowdSize,
+    languages: setup.languages ?? [],
     durationSec: 0,
     roomBaselineDb: roomBaselineDb ?? NaN,
     status: 'recording',

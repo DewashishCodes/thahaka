@@ -11,6 +11,7 @@ import { MicHelp } from '../components/MicHelp';
 import { RoomCheck } from '../components/RoomCheck';
 import { db } from '../db';
 import { createSet, finishSet } from '../sets';
+import { clearSetup, loadSetup } from '../voice/setupDraft';
 
 type Phase =
   | { k: 'opening' }
@@ -72,7 +73,8 @@ export function Record() {
 
   const beginRecording = async (baseline: number | null) => {
     const mic = stream.current!;
-    const id = await createSet(baseline);
+    const id = await createSet(baseline, loadSetup());
+    clearSetup();
     const recorder = startChunkRecorder(mic, id);
     const tracker = new LevelTracker(baseline);
     const s: Session = {
