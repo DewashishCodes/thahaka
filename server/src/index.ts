@@ -4,6 +4,7 @@ import express from 'express';
 import { getHealth } from './health';
 import { segmentRouter } from './segment';
 import { transcribeRouter } from './transcribe';
+import { ttsRouter } from './tts';
 
 // npm start without Docker: read .env from the repo root if it exists (Docker passes env vars instead).
 const envFile = path.resolve(__dirname, '../../.env');
@@ -21,6 +22,7 @@ app.get('/api/health', (_req, res) => {
 
 app.use(transcribeRouter());
 app.use(segmentRouter());
+app.use(ttsRouter());
 
 app.use('/api', (_req, res) => {
   res.status(404).json({ error: 'not_found' });

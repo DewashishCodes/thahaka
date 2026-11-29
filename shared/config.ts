@@ -139,6 +139,15 @@ export const PROVIDERS = {
     maxSec: 30,
     /** PRD §9 (₹0.10/min, billed per second); not on the docs page. */
     inrPerMin: 0.1,
+    /** TTS (verified in the docs 28 Nov 2026): JSON in, 24 kHz mono WAV out, 1–2 sentences per request. */
+    ttsUrl: 'https://api.bodhan.ai/v1/audio/speech',
+    ttsModel: 'indic-speak',
+    ttsVoices: ['Kavya', 'Suhani', 'Amit'],
+    ttsDefaultVoice: 'Kavya',
+    ttsStyle: 'happy',
+    ttsLang: 'hi',
+    /** Longest text accepted by /api/tts (a sentence or two). */
+    ttsMaxChars: 300,
   },
   sarvam: {
     sttUrl: 'https://api.sarvam.ai/speech-to-text',
