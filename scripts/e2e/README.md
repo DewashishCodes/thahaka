@@ -22,6 +22,7 @@ node scripts/e2e/compose.mjs                  # composite.wav: room, speech, "ha
 | t10-compare | Lab → Compare providers with mocked keys |
 | t11-report | demo report with no keys (`DEMO_ONLY=1`), then the full pipeline with mocked transcript + LLM |
 | t12-demo-export / t13-demo-seed | export → `build:demo` → seed and play the demo bundle |
+| t15-offline | set saved offline → "Processing when online" → analysed on the online event; crowd 5 → low confidence |
 | t14-voice | voice setup, spoken debrief, every voice edit, confirm, undo, help line, Devanagari, word fix (typed path, no keys) |
 
 t6 writes `t6.wav`, which t9–t12 reuse, so run it first.
