@@ -257,7 +257,7 @@ e033ac4 feat(report): summary bar, joke cards, strength badges, low confidence, 
 (+ docs(walkthrough): phase 4)
 ```
 
-## Phase 5: The voice layer  (tag: phase-5, Mon 30 Nov 2026 01:45 IST)
+## Phase 5: The voice layer  (tag: phase-5, Mon 30 Nov 2026 01:35 IST)
 
 ### What's new
 - **Voice setup on Home** (PRD Step 2). Hold 🎤 and say *"Canvas Laugh Club, Bandra, around pandrah log, Hinglish set."* The app fills Venue / Area / Crowd / Language and says back **"Canvas, 15 log, Hinglish. Phone ko stage ki taraf rakho."** Speak again to correct one field ("crowd bees hai"), or tap a field to type. Nothing understood → the PRD help line, spoken. The setup is saved with the set at START.
@@ -320,7 +320,7 @@ d1bb9e0 fix(setup): don't take filler like 'kuch nahi' as a venue
 (+ docs(walkthrough): phase 5)
 ```
 
-## Phase 7: Ship it, preparation only  (tag: phase-7, Mon 30 Nov 2026 02:15 IST)
+## Phase 7: Ship it, preparation only  (tag: phase-7, Mon 30 Nov 2026 01:48 IST)
 
 Done ahead of Phase 6, as asked. **Nothing was deployed, uploaded, made public or tagged v1.0.0.** Those steps are the owner's (see `docs/STATUS.md`).
 
@@ -361,7 +361,7 @@ ebb5c07 docs(video): fit the shot list into 2:45
 (+ docs(walkthrough): phase 7 prep)
 ```
 
-## Phase 6: Robustness (non-stretch items)  (tag: phase-6, Mon 30 Nov 2026 02:45 IST)
+## Phase 6: Robustness (non-stretch items)  (tag: phase-6, Mon 30 Nov 2026 01:55 IST)
 
 Done after the Phase 7 preparation, as asked. Joke history across nights *(stretch)* was skipped.
 
