@@ -84,3 +84,27 @@ export function findNumbers(tokens: string[]): { at: number; len: number; value:
   }
   return out;
 }
+
+/** Every number word known (for building grammars). */
+export const numberWords = (): string[] => [...WORDS.keys()];
+
+/** Ordinals for "teesra joke", "3rd joke", "third joke". */
+const ORDINALS: Record<string, number> = {
+  pehla: 1, pehle: 1, pahla: 1, first: 1, पहला: 1, पहले: 1,
+  doosra: 2, dusra: 2, doosre: 2, second: 2, दूसरा: 2, दूसरे: 2,
+  teesra: 3, tisra: 3, teesre: 3, third: 3, तीसरा: 3, तीसरे: 3,
+  chautha: 4, chauthe: 4, fourth: 4, चौथा: 4, चौथे: 4,
+  paanchva: 5, panchva: 5, paanchvan: 5, fifth: 5, पांचवा: 5, पाँचवा: 5, पांचवां: 5,
+  chhatha: 6, chhata: 6, sixth: 6, छठा: 6,
+  saatva: 7, satva: 7, seventh: 7, सातवां: 7, सातवा: 7,
+  aathva: 8, athva: 8, eighth: 8, आठवां: 8, आठवा: 8,
+  nauva: 9, ninth: 9, नौवां: 9,
+  dasva: 10, tenth: 10, दसवां: 10,
+};
+
+/** "teesra" -> 3, "3rd" -> 3, otherwise undefined. */
+export function ordinalToNumber(word: string): number | undefined {
+  const w = asciiDigits(word.toLowerCase());
+  const m = /^(\d+)(?:st|nd|rd|th|वां|वा)$/.exec(w);
+  return m ? Number(m[1]) : ORDINALS[w];
+}
