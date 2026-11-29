@@ -36,7 +36,8 @@ export async function launch({ wav, port = 9333, profile, deny = false }) {
     '--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`,
     deny ? '--deny-permission-prompts' : '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream',
     `--use-file-for-fake-audio-capture=${wav.replaceAll('\\', '/')}%noloop`,
-    '--autoplay-policy=no-user-gesture-required', '--no-first-run', 'about:blank',
+    '--autoplay-policy=no-user-gesture-required', '--no-first-run',
+    ...(process.env.NO_SANDBOX ? ['--no-sandbox'] : []), 'about:blank',
   ], { stdio: 'ignore' });
   let targets;
   for (let i = 0; i < 50; i++) {
