@@ -360,3 +360,58 @@ d48148f docs: pitch deck text
 ebb5c07 docs(video): fit the shot list into 2:45
 (+ docs(walkthrough): phase 7 prep)
 ```
+
+## Phase 6: Robustness (non-stretch items)  (tag: phase-6, Mon 30 Nov 2026 02:45 IST)
+
+Done after the Phase 7 preparation, as asked. Joke history across nights *(stretch)* was skipped.
+
+### What's new
+- **Offline queue** (PRD §8). A set stopped while offline stays `pending` and shows **"Processing when online"** ("Set phone mein save hai. Internet aate hi analysis apne aap shuru hoga."). Nothing runs (a keyless "skip" would wrongly mark it ready). On the `online` event, or when the app next opens online, every pending set is analysed by itself, even if its page isn't open. A second caller (the set page) joins the running job and sees its ticks.
+- **Untranscribed segments:** chunks that still fail after 3 Retry-After retries were already stored as "(untranscribed)" (Phase 3). Now the report also says "N hisse transcribe nahi ho paaye." with a **Dobara transcribe karo** button, which reruns only the transcript and the joke split.
+- **Badges:** past-set cards on Home show **Room: noisy**, **Low confidence, small room** (crowd < 8) and the pending state. The report header shows the low-confidence badge, and **✎ Venue / crowd** lets you fix the venue, area or crowd after the set. Setting crowd 5 puts "Low confidence, small room" on the summary and every joke card.
+- **Fix-a-word** was done in Phase 5 (✎ Word fix → tap → speak the correction).
+- **PWA:** `manifest.webmanifest`, icons (192, 512, maskable, SVG, apple-touch) and a hand-written `sw.js`. Install precaches the app shell, the demo set and the **YAMNet model (all 4 shards + class map)**. Hashed assets and the model are served cache-first; pages network-first with the cached shell as fallback; `/api/*` is never cached. The worker is registered in production builds only.
+- **Accessibility:** every tap target is ≥ 44 px (the "?" explainer has an enlarged hit area), visible keyboard focus, `prefers-reduced-motion`, a page `h1` on Home, valid list semantics, and `aria-live` on progress, toasts, confirmations and the debrief.
+- **Lighthouse fixes:** gzip (`compression` middleware) and `robots.txt`.
+
+### Try it yourself
+1. `npm run build && npm start`, then open http://localhost:3000 in Chrome.
+2. DevTools → Network → **Offline**. Record 30 s and STOP: you see "Processing when online". Switch back to **No throttling**: the ticks start by themselves.
+3. On any report: **✎ Venue / crowd** → crowd 5 → Save. Every score shows "Low confidence, small room".
+4. Load the app once online, then go offline and reload: Home, the demo report and laugh detection still work. Chrome's address bar offers **Install**.
+
+### Numbers
+- Browser E2E `t15-offline`: **7/7 PASS** (onLine false → banner → nothing runs → `online` → analysis starts → report; crowd 5 → low confidence; no key → transcript unavailable).
+- PWA check (Playwright): 14 files precached, including 6 YAMNet files. Offline reload shows Home, an offline deep link to `/set/demo` renders the report, and a YAMNet shard is served offline: **3/3 PASS**.
+- axe-core 4.10 (WCAG 2 A/AA + best practice) on `/`, `/set/demo` and `/lab`: **0 violations** (was 2 on Home).
+- Lighthouse 12 mobile on `/set/demo`: performance **80 → 95** (FCP 3.2 → 1.7 s, LCP 3.8 → 2.2 s), best practices 100, SEO **91 → 100**. Lighthouse's own accessibility score couldn't be computed: its bundled axe can't parse Tailwind v4's `oklch()` colours. The standalone axe run above covers it.
+- Re-ran everything against the **Docker** image built from this tree, with no keys: t14 20/20, t15 7/7, PWA 3/3.
+- Real API calls this phase: **none**.
+
+### Known limits / next
+- Joke history across nights, the `history` intent and seeding two nights *(stretch)*: not done.
+- The service worker can't precache the lazily loaded TF.js analysis chunk (its hashed name isn't in `index.html`). It's cached the first time a set is analysed online, so a phone's first-ever analysis needs the network.
+- `/record` wasn't checked by axe (it needs a mic).
+- Lighthouse was run on the Node server, not on Render's CDN.
+
+### Commits in this phase
+```
+f1f36aa feat(offline): pending sets processed when back online
+3c3247e test(e2e): offline set processed when back online
+ef10483 feat(ui): noisy room and small crowd badges, editable crowd on the report
+0d2d72d feat(pwa): manifest and icons
+faab010 feat(pwa): service worker caches the app shell and the yamnet model for offline use
+46ca670 fix(a11y): tap targets, focus ring, reduced motion, heading and list semantics
+9457bb3 perf(server): gzip responses and add robots.txt
+(+ docs(walkthrough): phase 6)
+```
+
+## API calls made this session (Phases 5, 7 prep, 6)
+
+| Provider | Real calls | What |
+|---|---|---|
+| Groq | **2** | `/api/command` once via curl and once through the browser UI; both parsed correctly (`tag {joke 3, keep}`) |
+| Bodhan | **2** | `indic-speak` TTS once directly and once through the app; both **403**: the key only allows `indic-transcribe` |
+| Sarvam | **0** | No key. Supported but untested |
+
+Every unit test mocks `fetch`; no build, startup or watch script calls a provider.

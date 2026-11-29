@@ -2,6 +2,19 @@
 
 All notable changes, one section per phase. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [phase-6] — 2026-11-30
+
+### Added
+- Offline queue: sets stopped offline stay `pending` ("Processing when online") and are analysed on the `online` event or the next online load.
+- "Dobara transcribe karo" for sets with untranscribed chunks.
+- Home badges for noisy rooms, small crowds and pending sets; low-confidence badge and venue/crowd editor on the report.
+- PWA: manifest, icons and a service worker that precaches the app shell, the demo set and the YAMNet model.
+- Gzip responses and `robots.txt`.
+- E2E `t15-offline`.
+
+### Fixed
+- Accessibility: ≥ 44 px tap targets, focus ring, reduced motion, Home heading, list semantics (axe: 0 violations).
+
 ## [phase-7] — 2026-11-30 (preparation; not deployed)
 
 ### Added
