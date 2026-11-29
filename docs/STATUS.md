@@ -1,34 +1,108 @@
-# Thahaka: where things stand
+# Thahaka: handoff
 
-_Last updated: Sat 28 Nov 2026, 23:55 IST. Deadline: Mon 30 Nov 2026, 11:59 pm IST (internal target Mon 6 pm)._
+_Last updated: Mon 30 Nov 2026, ~02:00 IST. Deadline: **Mon 30 Nov 2026, 11:59 pm IST**._
 
-## Done (tagged and pushed)
+All code is on `origin/main`. 221 unit tests pass and `npm run build` is green. **Nothing was deployed, uploaded, made public or tagged v1.0.0**: those are your steps, listed below.
 
-| Phase | Tag | What works |
+## 1. Done, per phase
+
+| Phase | Tag | Status | What works |
+|---|---|---|---|
+| 0 Skeleton | `phase-0` ✅ pushed | Done | No-keys start, Home, health chips, routes, Docker |
+| 1 Recorder | `phase-1` ✅ pushed | Done | Room check, record, meter, banners, 90 s auto-stop, 5 s chunks, crash recovery |
+| 2 Laughs | `phase-2` ✅ pushed | Done | YAMNet in the browser, laugh bars, Lab with sliders and hand labels, energy fallback |
+| 3 Transcription | `phase-3` ✅ pushed | Done | Bodhan / Sarvam / Groq adapters, retry queue, transcript, Compare providers |
+| 4 Report | `phase-4` ✅ pushed | Done | Joke split (heuristic + LLM), metrics, report, demo build script |
+| **5 Voice layer** | `phase-5` ⚠ **local only** | **Done** (stretch `split`/`history` skipped) | Voice setup, spoken debrief + Replay, 8 voice-edit intents in Roman and Devanagari, LLM fallback, confirmations, two-option buttons, help line, 10 s undo, word fix, help sheet |
+| **7 Ship (prep)** | `phase-7` ⚠ **local only** | Prep done; deploy/video/deck PDF are yours | Docker verified, `render.yaml` + `docs/DEPLOY.md`, final README with screenshots, `docs/DECK.md`, `docs/VIDEO_SCRIPT.md` (2:45), secrets scan clean |
+| **6 Robustness** | `phase-6` ⚠ **local only** | Non-stretch done; joke history skipped | Offline queue, retry untranscribed, noisy/small-crowd badges, crowd editor, PWA (offline shell + YAMNet), a11y (axe 0 violations), Lighthouse perf 95 |
+
+Details, numbers and commit lists: [`WALKTHROUGH.md`](WALKTHROUGH.md).
+
+### ⚠ The phase-5/6/7 tags didn't reach GitHub
+This session's git proxy refused tag pushes (HTTP 403); branch pushes worked. The tags only existed in the cloud container. Recreate and push them from your machine:
+
+```bash
+git fetch origin && git checkout main && git pull
+```
+```bash
+git tag phase-5 0b0446da33f2ef8ad22d865952c105dd6e3c88b1
+```
+```bash
+git tag phase-7 3d216bbe0c78280feb650bbe84ac148ad2f112d3
+```
+```bash
+git tag phase-6 67ef158ac1f3442f48098216aa606ba8642a2808
+```
+```bash
+git push origin phase-5 phase-6 phase-7
+```
+
+## 2. Real API calls made this session
+
+| Provider | Calls | Result |
 |---|---|---|
-| 0 Skeleton | `phase-0` | Runs with no keys; Home, health chips, demo card, routes, Docker files (not yet run) |
-| 1 Recorder | `phase-1` | Room check, record, meter, banners, 90 s auto-stop, 5 s chunks to IndexedDB, crash recovery, playback, mic help |
-| 2 Laughs | `phase-2` | YAMNet in the browser (vendored), laugh bars, Lab with sliders and hand labels, energy fallback |
-| 3 Transcription | `phase-3` | Chunker, WAV encoder, Bodhan / Sarvam / Groq adapters, `/api/transcribe`, retry queue, transcript, Compare providers |
-| 4 Report | `phase-4` | Joke split (heuristic + Groq LLM), metrics, full report, progress ticks, build-demo |
+| **Groq** | **2** | `POST /api/command` (curl + browser UI). Both worked: "teesre joke ko keep wala tag de do yaar" → `tag {joke 3, keep}`, confidence 0.95. **The Groq key in the dev shell works now** (it gave 401 on Sat). |
+| **Bodhan** | **2** | `indic-speak` TTS (direct + via the app). Both **403 `key_model_access_denied`: "This key can only access models=['indic-transcribe']"**. The app fell back to the browser voice, as designed. |
+| **Sarvam** | **0** | No key. Supported but untested. |
 
-Details, numbers and commit lists: [`WALKTHROUGH.md`](WALKTHROUGH.md). Spec: [`PRD.md`](PRD.md). Plan: [`PLAN.md`](PLAN.md).
+No loops, retries or batch runs. All unit tests mock `fetch`.
 
-## Next: Phase 5, the voice layer (PLAN.md)
+## 3. What couldn't be verified, and how to check each
 
-Voice setup (venue, area, crowd in Hindi/English number words, languages), spoken debrief (Bodhan TTS → browser `speechSynthesis` fallback), voice edits (rename, merge, tag, note, confirm laugh, fix word, replay, delete) with the regex grammar in Roman and Devanagari, `/api/command` LLM parsing, confirmations, and 10 s undo.
+### a. Bodhan TTS (the debrief in Bodhan's voice)
+The request matches the docs, but this key isn't allowed `indic-speak`.
+1. Bodhan console → API keys → enable **indic-speak** (and **indic-transliterate**: the same key probably can't transliterate either, so Bodhan transcripts would stay in Devanagari).
+2. `npm run build && npm start`, open `/set/demo`, press **▶ Replay**. The line above the debrief should read "Debrief · Bodhan voice". If it says "browser voice", check the server log for `[tts]`.
 
-Already verified for Phase 5: Bodhan TTS is `POST https://api.bodhan.ai/v1/audio/speech`, JSON `{model: "indic-speak", input, voice, instructions: "{\"lang\":\"hi\",\"style\":\"happy\"}"}`, returning 24 kHz mono WAV, one or two sentences per request. Hindi voices: Kavya, Suhani (female), Amit (male). `shared/metrics.ts` `summarize()` already gives everything the debrief template needs.
+### b. Real microphone + Chrome speech recognition (the "8 of 10 commands" acceptance)
+Headless Chrome has no speech service, so voice was tested through the typed path only (20/20 pass).
+1. Chrome on a laptop → http://localhost:3000.
+2. Home: hold **🎤 Venue, crowd batao** → "Canvas Laugh Club, Bandra, around pandrah log, Hinglish set" → you hear "Canvas, 15 log, Hinglish. Phone ko stage ki taraf rakho."
+3. Demo set → hold 🎤 at the bottom → say the 10 lines below. Count how many work first time (target ≥ 8):
+   "Joke 3 ka naam auto wala rakho" · "Four aur five ek hi joke hai" → "haan" · Undo · "Joke 2 ko rewrite tag karo" · "Joke 2 note: second line cut karna hai" · "Joke 4 wala laugh real tha" · "Debrief dobara sunao" · "Joke 5 hatao" → "nahi" · "Kuch bhi random" (help line) · ✎ Word fix → tap a word → "Galat hai, chai-wala bola tha".
+4. If a phrase fails, the screen shows what Chrome heard ("Suna: …"). Send me that text and it can be added to `shared/commands.ts`.
 
-## Open acceptance items (need keys and/or real recordings)
+### c. Phone over HTTPS
+Needs the live link (§4 step 3). Then do §3b on the phone, and record 30 s → STOP → hear the debrief.
 
-- [ ] **Keys in `.env`** (see `.env.example`). The `GROQ_API_KEY` exported in the dev shell is **rejected by Groq (401)**. Replace it, and add Bodhan and/or Sarvam.
-- [ ] **Real consented open-mic recording with laughter** (PRD §13): needed to tune laugh thresholds in `/lab` (target recall and precision ≥ 80%), judge joke boundaries (≥ 70% agreement), and time "ready within 60 s of STOP".
-- [ ] **Provider bake-off:** Lab → Compare providers on a real set; pick `STT_PROVIDER` and record it in `.env.example` and WALKTHROUGH.
-- [ ] **Replace the placeholder demo:** Lab → upload → Save as a set → Export for demo → `npm run build:demo -- --credit "Demo performer: X, used with permission"`.
-- [ ] **Docker** (not installed yet): `docker compose up --build` with no `.env`; check Home, the demo report and a record round trip inside the container.
-- [ ] **Phone test** over HTTPS (tunnel or the Phase 7 live link).
-- [ ] Two nights of the same material, for joke history (Phase 6 stretch).
+### d. Docker on your machine (friend test)
+Verified here: `docker compose up` with no `.env` serves the app on :3000, and the browser checks pass against the container. (This sandbox's TLS proxy needed a CA injected at build time; that's **not** in the repo.)
+```bash
+git clone https://github.com/DewashishCodes/thahaka.git thahaka-fresh && cd thahaka-fresh
+```
+```bash
+docker compose up --build
+```
+Open http://localhost:3000. You should see the Home screen, "key not set" chips and a Demo set with a full report. Ideally do this on a second machine too.
+
+### e. Sarvam
+Supported (`saaras:v4`, translit mode, keyterms) but **never called**. To try it: put `SARVAM_API_KEY` in `.env` → Lab → Compare providers on a set. If it errors, set `STT_PROVIDER=bodhan` (the default) and leave it: the chip shows "key not set" with no key.
+
+### f. Still open from earlier phases (need real recordings)
+- Laugh thresholds on a real consented open-mic recording (target ≥ 80% recall and precision in `/lab`).
+- A 5-min set ready within 60 s of STOP, and ≥ 70% joke-boundary agreement.
+- **The demo set is still the "Sample data" placeholder.** With a consented recording: `/lab` → upload → Save as a set → Export for demo → move the file into `demo-src/` → `npm run build:demo -- --credit "Demo performer: <name>, used with permission"` → commit `client/public/demo/`.
+
+## 4. Your remaining manual steps (in order)
+
+1. **Push the tags** (§1 above).
+2. **Keys:** enable `indic-speak` and `indic-transliterate` on the Bodhan key (§3a). Optional: `cp .env.example .env` for local runs.
+3. **Make the repo public:** GitHub → Settings → General → Danger Zone → Change visibility (PRD §12).
+4. **Deploy to Render:** follow [`docs/DEPLOY.md`](DEPLOY.md) (Blueprint from `render.yaml`, paste `BODHAN_API_KEY` and `GROQ_API_KEY`), then:
+   ```bash
+   curl https://<your-render-url>/api/health
+   ```
+5. **Phone test over HTTPS** on the live link (§3b and §3c).
+6. **Friend test:** fresh clone + `docker compose up --build` with no `.env`, ideally on another machine (§3d).
+7. **Record the video** from [`docs/VIDEO_SCRIPT.md`](VIDEO_SCRIPT.md) (≤ 2:45). Upload to YouTube as **Unlisted** and check it plays in incognito.
+8. **Make the deck PDF** from [`docs/DECK.md`](DECK.md): one `##` per slide, every key point as real text (selectable), ≤ 30 pages, ≤ 10 MB. Add the screenshots from `docs/screenshots/`. Keep or replace the "(est.)" numbers.
+9. (If time) replace the placeholder demo with a consented recording (§3f).
+10. **Final release:** update `CHANGELOG.md` with a `[1.0.0]` section, then:
+    ```bash
+    git tag v1.0.0 && git push origin v1.0.0
+    ```
+11. **Submit** on the dashboard (repo URL, video, deck PDF, live link). Check the status reads "verified", not bounced back to draft.
 
 ## How to run
 
@@ -36,10 +110,7 @@ Already verified for Phase 5: Bodhan TTS is `POST https://api.bodhan.ai/v1/audio
 npm install
 npm run build && npm start     # http://localhost:3000 (reads .env if present)
 npm run dev                    # hot reload: http://localhost:5173
-npm test                       # 105 unit tests
+npm test                       # 221 unit tests, no network
+docker compose up --build      # same app on :3000, no keys needed
 ```
-Browser E2E checks: [`scripts/e2e/README.md`](../scripts/e2e/README.md).
-
-## To resume with Claude Code
-
-> Read CLAUDE.md, docs/STATUS.md, docs/PRD.md and docs/PLAN.md. Phase 4 is done. Start Phase 5. Same rules: small commits, acceptance checks (Node instead of Docker until I say Docker is installed), walkthrough, tag, push, summary, then stop.
+Browser E2E checks: [`scripts/e2e/README.md`](../scripts/e2e/README.md) (`t14-voice`, `t15-offline` are new).
