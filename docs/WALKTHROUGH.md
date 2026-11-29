@@ -256,3 +256,66 @@ e033ac4 feat(report): summary bar, joke cards, strength badges, low confidence, 
 0036be4 feat(scripts): build-demo from consented recordings
 (+ docs(walkthrough): phase 4)
 ```
+
+## Phase 5: The voice layer  (tag: phase-5, Mon 30 Nov 2026 01:45 IST)
+
+### What's new
+- **Voice setup on Home** (PRD Step 2). Hold 🎤 and say *"Canvas Laugh Club, Bandra, around pandrah log, Hinglish set."* The app fills Venue / Area / Crowd / Language and says back **"Canvas, 15 log, Hinglish. Phone ko stage ki taraf rakho."** Speak again to correct one field ("crowd bees hai"), or tap a field to type. Nothing understood → the PRD help line, spoken. The setup is saved with the set at START.
+  - `shared/numbers.ts`: digits, Devanagari digits, English words (incl. "twenty five") and Hindi number words 1–100 in Roman (with common spellings: pandrah/pandra, bees, tees, …) and the common Devanagari ones.
+  - `shared/setupParser.ts`: works **without punctuation** (Web Speech rarely adds commas), knows ~65 open-mic areas/cities, and merges corrections.
+- **Spoken debrief** (PRD Step 6). As soon as the analysis after STOP finishes, the debrief is spoken from the PRD template (the longest dead zone is named). **▶ Replay** sits under the summary with the debrief text, and the line says which voice spoke (Bodhan or browser).
+  - `POST /api/tts`: Bodhan `indic-speak` (`{model, input, voice, instructions: {"lang":"hi","style":"happy"}}`, WAV back), one sentence per request, the next sentence fetched while one plays. `BODHAN_TTS_VOICE` = Kavya (default), Suhani or Amit.
+  - Fallback: no key, `TTS_PROVIDER=browser`, or any TTS error → the browser's `speechSynthesis`, hi-IN voice first, then en-IN. After a non-retryable TTS error the app stops calling Bodhan for the rest of the tab session (saves credits).
+- **Voice edits on the report** (PRD Step 8). A sticky bar at the bottom: hold 🎤 (or tap ⌨ to type). Intents: rename, merge, tag, note, confirmLaugh, fixWord, replay, delete.
+  - `shared/commands.ts`: regex grammar in **Roman and Devanagari** (words in either script map to one Roman vocabulary; titles and notes keep the words as spoken). Joke numbers as digits, words ("teen", "five", "पांच"), ordinals ("teesre joke") or "is joke" (the joke playing or last tapped).
+  - Parse order: regex → `POST /api/command` (Groq LLM, zod-validated, top two candidates with confidence) → help line **"Samjha nahi. Bolo jaise: 'joke 3 ka naam … rakho'."**
+  - Two readings (regex matched two intents, or the LLM's top two within 0.15) → two buttons.
+  - **Merge and delete always confirm**: "Joke 5 aur 6 merge karun? Haan ya nahi?" is spoken and shown; answer by voice ("haan / yes / kar do" or "nahi / no / mat karo") or by button.
+  - confirmLaugh marks the joke's uncertain laughs confirmed/rejected (all its laughs if none are uncertain) and **rescores** the night; merge/delete renumber and rescore.
+  - **Word fix:** Transcript → **✎ Word fix** → tap the wrong word → say "Galat hai, chai-wala bola tha". The word is replaced and added to the vocabulary sent to the transcriber next time.
+  - Every edit shows a toast with **Undo for 10 s** (a snapshot of the set's jokes, laughs and segments).
+  - **Voice commands ?** help sheet with an example per intent.
+- **No Chrome speech?** The 🎤 becomes a text box with the banner "Voice commands need Chrome" (PRD §8).
+
+### Try it yourself
+1. `npm run build && npm start` (no `.env` needed), open http://localhost:3000 in **Chrome**.
+2. Hold **🎤 Venue, crowd batao**, say *"Canvas Laugh Club, Bandra, around pandrah log, Hinglish set"*, release. You hear and see the confirmation. Say *"crowd bees hai"*: the crowd becomes 20.
+3. Open the **Demo set** → **▶ Replay**: the debrief is spoken.
+4. Hold 🎤 at the bottom and try: *"Joke 3 ka naam auto wala rakho"* · *"Four aur five ek hi joke hai"* (then *"haan"*, then **Undo**) · *"Joke 2 ko rewrite tag karo"* · *"Joke 4 wala laugh real tha"* · *"Debrief dobara sunao"* · *"Kuch bhi random"* (help line).
+5. Record a set and STOP: the debrief is spoken when the ticks finish.
+
+### Numbers
+- 221 unit tests (116 new): numbers 21, setup parser 11, debrief 5, **command grammar 66 (43 utterances: 33 Roman + 10 Devanagari, 6 misses, 15 yes/no)**, `/api/tts` 7, `/api/command` 6.
+- Browser E2E `t14-voice` (no keys, typed path, speech output captured): **20/20 PASS**: setup confirmation and correction, help line, Replay debrief in the browser voice, rename + undo, tag, note, laugh confirm, merge confirm + "haan" + undo, delete + "nahi", replay by voice, help line, Devanagari rename, word fix.
+- Demo-script commands recognised by the regex grammar on the first try: **6/6** typed (the PRD's 10-command target needs a real Chrome mic run; see limits).
+- **Real API calls this phase: Groq 2, Bodhan 2.**
+  - Groq: 1 `POST /api/command` via curl ("teesre joke ko keep wala tag de do yaar" → `tag {joke 3, keep}`, 0.95), 1 through the browser UI ("teesre wale joke pe keep laga do yaar" → toast "Joke 3 pe #keep lag gaya"). The dev-shell Groq key works now.
+  - Bodhan: 1 direct TTS call and 1 through the app. Both returned **403 `key_model_access_denied`: this key can only use `indic-transcribe`**. The app fell back to the browser voice as designed, and stopped calling Bodhan TTS after the first refusal.
+
+### Known limits / next
+- **Bodhan TTS is unverified with a working key.** The request matches the docs, but this key isn't allowed `indic-speak`. To hear the Bodhan voice, enable `indic-speak` on the key in the Bodhan console. Until then the "Debrief voice: Bodhan ✓" chip is optimistic (it only checks that a key is set), and the debrief uses the browser voice. Bodhan **transliteration** (`indic-transliterate`) is likely refused by the same key; it falls back to the original script.
+- Real-mic recognition (Web Speech in hi-IN) was **not** tested here: headless Chrome has no speech service. The grammar was built for what Chrome emits (Roman words, Devanagari words, digits, no punctuation), but the "8 of 10 on the first try" check needs a person and a mic.
+- Low-confidence grey words: no provider returns word confidence, so there's nothing to grey out. Word fix works on any word instead.
+- `split` and `history` intents are *(stretch)* and not done.
+- Sarvam: supported but untested (no key).
+
+### Commits in this phase
+```
+8322c64 feat(shared): spoken number words in hindi, english and devanagari
+d6e782d feat(shared): voice setup parser with hindi number words
+9196001 feat(voice): web speech hold-to-talk hook with text fallback
+73cd3d5 feat(server): bodhan tts endpoint
+39454fd feat(voice): debrief text and tts with browser speech fallback
+ae4c470 feat(report): spoken debrief after analysis with replay
+86ef1f4 feat(setup): voice setup with spoken confirmation and corrections
+1a81e64 feat(shared): command grammar in roman and devanagari with yes/no
+9382229 test(shared): 43 command utterances in both scripts
+355cadf feat(server): llm command parsing with zod and two candidates
+b751d86 feat(commands): executor for rename, tag, note, merge, delete, laugh review and word fix with undo snapshots
+de388e2 feat(transcript): tap a word to fix it by voice
+4d1e3bd feat(commands): voice edits on the report with confirmations, two-option buttons, help line, undo toast and help sheet
+d1bb9e0 fix(setup): don't take filler like 'kuch nahi' as a venue
+20bda42 test(e2e): voice setup, debrief and voice edits end to end
+1802bf8 docs(env): tts voices and the llm default
+(+ docs(walkthrough): phase 5)
+```

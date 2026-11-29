@@ -2,6 +2,18 @@
 
 All notable changes, one section per phase. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [phase-5] — 2026-11-30
+
+### Added
+- `shared/numbers.ts`: digits, Devanagari digits, English and Hindi number words 1–100, ordinals.
+- `shared/setupParser.ts` and the Home **voice setup**: venue, area, crowd and languages, spoken confirmation, corrections by voice or tap.
+- `useSpeech` hold-to-talk (Web Speech, hi-IN) with a text-box fallback and the "Voice commands need Chrome" banner.
+- `POST /api/tts` (Bodhan indic-speak, sentence by sentence) and the **spoken debrief** after analysis, with ▶ Replay and a browser `speechSynthesis` fallback (hi-IN, then en-IN).
+- `shared/commands.ts`: the voice-edit grammar in Roman and Devanagari, yes/no, `toCommand`.
+- `POST /api/command`: Groq LLM intent parsing (zod, top two candidates).
+- Voice edits on the report: rename, merge (confirm), tag, note, laugh confirm/reject with rescoring, word fix (grows the vocabulary), replay, delete (confirm); two-option buttons, help line, 10 s undo, help sheet.
+- E2E `t14-voice`.
+
 ## [phase-4] — 2026-11-28
 
 ### Added
