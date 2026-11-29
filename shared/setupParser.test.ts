@@ -53,6 +53,7 @@ describe('parseSetup', () => {
   it('returns nothing for nothing', () => {
     expect(isEmptySetup(parseSetup(''))).toBe(true);
     expect(isEmptySetup(parseSetup('um hai'))).toBe(true);
+    expect(isEmptySetup(parseSetup('kuch nahi pata'))).toBe(true);
   });
 });
 

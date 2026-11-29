@@ -46,7 +46,7 @@ const AREAS = [
 const FILLER = new Set([
   'around', 'about', 'approx', 'approximately', 'lagbhag', 'kareeb', 'karib', 'roughly', 'hai', 'hain', 'tha', 'the', 'aaj', 'today',
   'set', 'mein', 'me', 'mai', 'main', 'at', 'in', 'is', 'and', 'aur', 'venue', 'area', 'jagah', 'ka', 'ki', 'ke', 'se', 'mera', 'my',
-  'um', 'uh', 'umm', 'hmm', 'toh', 'so', 'ok', 'okay', 'haan', 'लगभग', 'करीब', 'है', 'में', 'सेट', 'और', 'का', 'की',
+  'um', 'uh', 'umm', 'hmm', 'toh', 'so', 'ok', 'okay', 'haan', 'kuch', 'nahi', 'nahin', 'pata', 'kya', 'bhi', 'hello', 'hi', 'test', 'testing', 'mic', 'check', 'लगभग', 'करीब', 'है', 'में', 'सेट', 'और', 'का', 'की',
 ]);
 
 /** Generic venue suffixes dropped from the spoken confirmation ("Canvas Laugh Club" -> "Canvas"). */
