@@ -10,6 +10,7 @@ import { fixDuration } from '../audio/fixDuration';
 import { LaughPlot } from '../components/LaughPlot';
 import { JokeCard, LowConfidenceBadge, PipelineProgress, SummaryBar } from '../components/Report';
 import { RoomChip } from '../components/RoomCheck';
+import { SetInfoEditor } from '../components/SetInfoEditor';
 import { Transcript } from '../components/Transcript';
 import { VoiceCommands } from '../components/VoiceCommands';
 import { db } from '../db';
@@ -137,6 +138,8 @@ export function SetPage() {
           {new Date(set.createdAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}
           {Number.isFinite(set.roomBaselineDb) && <RoomChip baseline={set.roomBaselineDb} />}
           {set.isDemo && demoMeta && <span className="rounded bg-haldi/15 px-2 py-0.5 text-xs font-medium text-haldi">{demoMeta.label}</span>}
+          {summary?.lowConfidence && <LowConfidenceBadge />}
+          <SetInfoEditor key={`${set.venue}|${set.area}|${set.crowdSize}`} set={set} />
         </div>
       </header>
 

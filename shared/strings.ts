@@ -83,6 +83,7 @@ export const S = {
     '1 se upar: joke ne room ko beat kiya. Score kam par room-relative 1 ke aas-paas? Toh room thanda tha, joke nahi. ' +
     'Kai raaton tak 1 se neeche? Toh joke pe kaam karo.',
   crowdWork: 'Crowd work',
+  editSetInfo: '✎ Venue / crowd',
   uncertainLaughs: 'uncertain laughs',
 
   // Step 8: Voice edits

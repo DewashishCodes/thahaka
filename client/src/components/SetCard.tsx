@@ -1,5 +1,7 @@
 import { Link } from 'react-router';
-import { mmss } from '@thahaka/shared/strings';
+import { isNoisyRoom } from '@thahaka/shared/audio';
+import { METRICS } from '@thahaka/shared/config';
+import { mmss, S } from '@thahaka/shared/strings';
 import type { ComedySet } from '@thahaka/shared/types';
 
 export function SetCard({ set, badge, jokes }: { set: ComedySet; badge?: string; jokes?: number }) {
@@ -9,6 +11,8 @@ export function SetCard({ set, badge, jokes }: { set: ComedySet; badge?: string;
     set.crowdSize ? `${set.crowdSize} log` : undefined,
     jokes !== undefined ? `${jokes} jokes` : undefined,
   ].filter(Boolean);
+  const noisy = Number.isFinite(set.roomBaselineDb) && isNoisyRoom(set.roomBaselineDb);
+  const small = set.crowdSize !== undefined && set.crowdSize < METRICS.lowConfidenceCrowd;
 
   return (
     <Link
@@ -20,6 +24,13 @@ export function SetCard({ set, badge, jokes }: { set: ComedySet; badge?: string;
         {badge && <span className="rounded bg-haldi/15 px-2 py-0.5 text-xs font-medium text-haldi">{badge}</span>}
       </div>
       <p className="mt-1 text-sm text-muted">{facts.join(' · ')}</p>
+      {(noisy || small || set.status === 'pending') && (
+        <div className="mt-2 flex flex-wrap gap-1.5 text-xs">
+          {set.status === 'pending' && <span className="rounded bg-haldi/15 px-2 py-0.5 text-haldi">{navigator.onLine ? S.stepLaughs : S.processingWhenOnline}</span>}
+          {noisy && <span className="rounded bg-dead/10 px-2 py-0.5 text-dead">{S.roomNoisy}</span>}
+          {small && <span className="rounded bg-dead/10 px-2 py-0.5 text-dead">{S.lowConfidence}</span>}
+        </div>
+      )}
     </Link>
   );
 }
