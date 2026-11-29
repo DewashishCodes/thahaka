@@ -11,9 +11,11 @@ import { LaughPlot } from '../components/LaughPlot';
 import { JokeCard, LowConfidenceBadge, PipelineProgress, SummaryBar } from '../components/Report';
 import { RoomChip } from '../components/RoomCheck';
 import { Transcript } from '../components/Transcript';
+import { VoiceCommands } from '../components/VoiceCommands';
 import { db } from '../db';
 import { fetchHealth } from '../health';
 import { exportSetForDemo, loadSetAudio } from '../sets';
+import type { SelectedWord } from '../voice/execute';
 import { speak, stopSpeaking, type Voice } from '../voice/speak';
 
 /** PRD Step 5 (analysis progress) and Step 7 (the report). */
@@ -33,6 +35,8 @@ export function SetPage() {
   const [voice, setVoice] = useState<Voice | null>(null);
   const [speaking, setSpeaking] = useState(false);
   const spoken = useRef(false);
+  const [selectedWord, setSelectedWord] = useState<SelectedWord | null>(null);
+  const [tappedJoke, setTappedJoke] = useState<number | undefined>();
 
   useEffect(() => void fetchHealth().then(setHealth), []);
 
@@ -171,7 +175,14 @@ export function SetPage() {
         </div>
       )}
       {segments && transcribed && (
-        <Transcript segments={segments} currentTime={audioUrl ? time : undefined} onSeek={canSeek} deadZones={summary?.deadZones} />
+        <Transcript
+          segments={segments}
+          currentTime={audioUrl ? time : undefined}
+          onSeek={canSeek}
+          deadZones={summary?.deadZones}
+          selectedWord={selectedWord}
+          onSelectWord={setSelectedWord}
+        />
       )}
 
       {laughs && (analysis || set.isDemo) && (
@@ -209,10 +220,24 @@ export function SetPage() {
               score={summary.scores[i]!}
               laughs={laughs?.filter((l) => j.laughIds.includes(l.id)) ?? []}
               lowConfidence={summary.lowConfidence}
-              onPlay={canSeek && (() => canSeek(Math.max(0, (laughs?.find((l) => l.id === j.laughIds[0])?.start ?? j.end) - 6)))}
+              onPlay={() => {
+                setTappedJoke(j.index);
+                canSeek?.(Math.max(0, (laughs?.find((l) => l.id === j.laughIds[0])?.start ?? j.end) - 6));
+              }}
             />
           ))}
         </section>
+      )}
+
+      {!running && jokes && (
+        <VoiceCommands
+          setId={id}
+          jokes={jokes}
+          currentJoke={jokes.find((j) => audioUrl && time > 0 && time >= j.start && time <= j.end)?.index ?? tappedJoke}
+          selectedWord={selectedWord}
+          onReplay={sayDebrief}
+          onDone={() => setSelectedWord(null)}
+        />
       )}
 
       {!set.isDemo && set.status === 'ready' && (
