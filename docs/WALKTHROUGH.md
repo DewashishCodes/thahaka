@@ -319,3 +319,44 @@ d1bb9e0 fix(setup): don't take filler like 'kuch nahi' as a venue
 1802bf8 docs(env): tts voices and the llm default
 (+ docs(walkthrough): phase 5)
 ```
+
+## Phase 7: Ship it, preparation only  (tag: phase-7, Mon 30 Nov 2026 02:15 IST)
+
+Done ahead of Phase 6, as asked. **Nothing was deployed, uploaded, made public or tagged v1.0.0.** Those steps are the owner's (see `docs/STATUS.md`).
+
+### What's new
+- **Docker verified for the first time.** `docker compose up` with no `.env` (and the shell's keys unset) → the container serves the app on http://localhost:3000. `/api/health` reports every provider false; `/set/demo` → 200 (SPA fallback); the demo JSON and the YAMNet model are served; `/api/tts` and `/api/command` answer 503 `key_not_set`. Image size 228 MB.
+  - Against the container, browser E2E `t14-voice` passed **20/20** and `t11-report` (demo only) passed **6/6**: summary, 5 joke cards, transcript with dead zones, and the explainer.
+  - **Found and fixed:** in this sandbox `npm ci` inside the build died with "Exit handler never called!" but **exited 0**, so the build failed later with a confusing `tsc: not found`. The Dockerfile now checks that `tsc` and `vite` were installed right after `npm ci` and fails there. (The cause here was the sandbox's TLS-intercepting proxy (`SELF_SIGNED_CERT_IN_CHAIN`). To build here, the sandbox CA was injected with a scratch-only Dockerfile copy; the committed Dockerfile has no proxy or CA changes.)
+- **`render.yaml`** (Render Blueprint: one free Docker web service, health check `/api/health`, keys as `sync: false`, auto-deploy off) and **`docs/DEPLOY.md`** with exact steps for Render (Blueprint or by hand) and Railway.
+- **README final:** screenshots, features, quick start, env table, providers and why, "How it handles noise and Hinglish", voice command table, "Sarvam: supported but untested".
+- **`docs/DECK.md`:** 13 slides of deck text: problem, solution, voice, "bad joke or bad room?", how it works, users, numbers (estimates labelled), dependencies with cost and risk, launch plan.
+- **`docs/VIDEO_SCRIPT.md`:** 9 shots in 2:45, voice-over lines and a checklist.
+- **Secrets scan:** `git log -p | grep -iE "api[_-]?key|sk-|gsk_"` → only variable names, docs and test placeholders (`'gk'`, `'bk'`). A second scan for key-shaped strings (`gsk_…`, `sk-…`) and for the first 12 characters of the two keys in this shell found **0** hits in all history.
+
+### Try it yourself
+```bash
+docker compose up --build
+```
+Then open http://localhost:3000. You'll see the Home screen with "key not set" chips; the Demo set opens to a full report.
+
+### Numbers
+- Real API calls: **none** in this phase.
+- Docker build: ~2.5 min `npm ci` + ~10 s build; image 228 MB.
+
+### Known limits / next
+- **Not done (owner's steps):** make the repo public, deploy to Render, test the phone over HTTPS, record the video, make the deck PDF, the friend test on another machine, tag v1.0.0. All are in `docs/STATUS.md`.
+- The demo set is still the "Sample data" placeholder until a consented recording is processed.
+- The git proxy in this session refuses tag pushes (HTTP 403), so the `phase-5` and later tags exist only locally. Run `git push --tags` from your machine (see STATUS).
+
+### Commits in this phase
+```
+40f90f3 fix(docker): fail fast when npm ci crashes but exits 0
+87a6e3d chore(deploy): render blueprint and written deploy steps (not deployed)
+96831cb fix(ui): help sheet scrolls and quotes only spoken examples
+6f42704 docs(readme): screenshots, features and providers
+d48148f docs: pitch deck text
+0cee4ff docs: demo video script
+ebb5c07 docs(video): fit the shot list into 2:45
+(+ docs(walkthrough): phase 7 prep)
+```

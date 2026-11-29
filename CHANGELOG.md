@@ -2,6 +2,19 @@
 
 All notable changes, one section per phase. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [phase-7] — 2026-11-30 (preparation; not deployed)
+
+### Added
+- `render.yaml` (Render Blueprint, free Docker web service) and `docs/DEPLOY.md`.
+- Final README: screenshots, features, env table, providers and why, noise and Hinglish handling.
+- `docs/DECK.md` (deck text) and `docs/VIDEO_SCRIPT.md` (2:45 shot list).
+
+### Fixed
+- Dockerfile fails right after `npm ci` if the install was incomplete (npm can crash and still exit 0).
+
+### Verified
+- `docker compose up` with no `.env` serves the app on :3000; secrets scan clean.
+
 ## [phase-5] — 2026-11-30
 
 ### Added
