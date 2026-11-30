@@ -5,7 +5,7 @@ import { fetchHealth } from '../health';
 
 const NAMES = { bodhan: 'Bodhan', sarvam: 'Sarvam', groq: 'Groq' } as const;
 
-export function ProviderChips() {
+export function ProviderChips({ dark = false }: { dark?: boolean }) {
   const [health, setHealth] = useState<Health | null>(null);
 
   useEffect(() => {
@@ -27,9 +27,9 @@ export function ProviderChips() {
         return (
           <li
             key={text}
-            className={`flex items-center gap-1.5 text-xs ${ok ? 'text-ink' : 'text-muted'}`}
+            className={`flex items-center gap-1.5 text-xs ${dark ? (ok ? 'text-paper' : 'text-paper/55') : ok ? 'text-ink' : 'text-muted'}`}
           >
-            <span aria-hidden="true" className={`h-2 w-2 rounded-full ${ok ? 'bg-ok' : 'bg-ink/25'}`} />
+            <span aria-hidden="true" className={`h-2 w-2 rounded-full ${ok ? 'bg-[#3ccf7a]' : dark ? 'bg-paper/30' : 'bg-ink/25'}`} />
             {text}
           </li>
         );

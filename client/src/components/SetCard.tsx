@@ -21,7 +21,7 @@ export function SetCard({ set, badge, jokes, laughs = [] }: { set: ComedySet; ba
   return (
     <Link
       to={`/set/${set.id}`}
-      className="chunky block rounded-2xl bg-card p-4 transition-colors hover:border-ink/40"
+      className="chunky lift block rounded-2xl bg-card p-4 hover:border-ink/40"
     >
       <div className="flex items-center justify-between gap-2">
         <h3 className="font-bold tracking-tight">{[set.venue, set.area].filter(Boolean).join(', ') || S.untitledSet}</h3>

@@ -92,12 +92,13 @@ export function LaughHeartbeat({
             type="button"
             aria-label={`${S.jokes} ${p.index}: ${p.title}`}
             aria-pressed={selected === p.index}
+            title={p.title}
             onClick={(e) => {
               e.stopPropagation();
               onPick?.(p.index);
             }}
             className={`hb-pin absolute flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-bold transition-colors before:absolute before:-inset-3 before:content-[''] ${
-              selected === p.index ? 'bg-haldi text-ink ring-2 ring-paper' : 'bg-ink text-paper ring-2 ring-paper'
+              selected === p.index ? 'bg-haldi text-ink ring-4 ring-haldi/30' : 'bg-ink text-paper ring-2 ring-paper hover:bg-haldi hover:text-ink'
             }`}
             style={{ left: `${p.x}%`, top: `${Math.max(p.y, 8)}%`, animationDelay: `${0.5 + i * 0.12}s` }}
           >
