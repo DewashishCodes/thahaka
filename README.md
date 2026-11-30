@@ -67,7 +67,7 @@ npm run dev        # hot reload: API on :3000, Vite on http://localhost:5173
 npm test           # vitest: 221 unit tests, every provider call mocked
 ```
 
-The microphone needs `localhost` or HTTPS. To try it on a phone, use the live link (see [`docs/DEPLOY.md`](docs/DEPLOY.md)) or an HTTPS tunnel.
+The microphone needs `localhost` or HTTPS. To try it on a phone, use the live link, https://thahaka.dewashish-lambore.workers.dev, or an HTTPS tunnel.
 
 ## Keys and settings
 

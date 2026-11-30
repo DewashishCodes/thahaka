@@ -147,3 +147,9 @@ Browser E2E checks: [`scripts/e2e/README.md`](../scripts/e2e/README.md) (`t14-vo
 ## Live link: Cloudflare Workers (branch `deploy/cloudflare`)
 
 The live link should be deployed from the **`deploy/cloudflare`** branch to Cloudflare Workers, which never sleep (no Render cold starts). `main` stays the Docker submission. Steps: `docs/DEPLOY-CLOUDFLARE.md` on that branch (dashboard → Workers & Pages → Import a repository → production branch `deploy/cloudflare`, build `npm ci && npm run build -w client`, deploy `npx wrangler deploy`, then add the 4 keys as Secrets). Verified locally in Cloudflare's runtime with real Bodhan transcription and TTS.
+
+## Update: live link deployed (Mon 30 Nov 2026, ~13:00 IST)
+
+- **Live:** https://thahaka.dewashish-lambore.workers.dev (Cloudflare Workers, deployed with `npx wrangler deploy` from `deploy/cloudflare`). `/api/health` → 200; pages, SPA fallback, YAMNet model and demo data serve.
+- Tags `phase-5`, `phase-6`, `phase-7` are now on GitHub. The repo is public.
+- Pushes to `deploy/cloudflare` do **not** auto-deploy (CLI deploy, no GitHub connection): redeploy with `npm run build -w client && npx wrangler deploy`.
