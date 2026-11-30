@@ -113,3 +113,36 @@ export class LevelTracker {
     };
   }
 }
+
+/**
+ * Counts laugh moments live during the set from the energy meter (no model runs while recording, PRD §7.1).
+ * A moment is the meter staying at RECORDER.liveLaughMeter or above for liveLaughMinSec; the next one needs a quiet gap.
+ * It's a rough cheer-up for the performer: YAMNet does the real counting after STOP.
+ */
+export class LiveLaughCounter {
+  count = 0;
+  /** True while the current loud stretch has been counted. */
+  active = false;
+  private loudSince: number | null = null;
+  private quietSince: number | null = 0;
+
+  constructor(private cfg: typeof RECORDER = RECORDER) {}
+
+  /** Feed one meter reading (0..1) at time t (s). Returns true when a new laugh moment was just counted. */
+  push(t: number, meter: number): boolean {
+    if (meter >= this.cfg.liveLaughMeter) {
+      this.quietSince = null;
+      this.loudSince ??= t;
+      if (!this.active && t - this.loudSince >= this.cfg.liveLaughMinSec) {
+        this.active = true;
+        this.count++;
+        return true;
+      }
+    } else {
+      this.loudSince = null;
+      this.quietSince ??= t;
+      if (this.active && t - this.quietSince >= this.cfg.liveLaughGapSec) this.active = false;
+    }
+    return false;
+  }
+}

@@ -30,6 +30,13 @@ export const RECORDER = {
   /** Live meter: dB above baseline that fills the bar, and EMA smoothing (0..1, higher = snappier). */
   meterRangeDb: 30,
   meterSmoothing: 0.3,
+  /** Live laugh moments on the record screen (energy only, rough): meter at least this high for liveLaughMinSec. */
+  liveLaughMeter: 0.55,
+  liveLaughMinSec: 0.5,
+  /** Quiet gap needed before the next live laugh moment counts. */
+  liveLaughGapSec: 1,
+  /** Seconds of history in the record screen's scrolling waveform. */
+  liveWaveSec: 12,
   /** Floor for dBFS of digital silence. */
   silenceFloorDb: -100,
 } as const;
