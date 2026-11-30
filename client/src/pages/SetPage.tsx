@@ -7,8 +7,8 @@ import { S } from '@thahaka/shared/strings';
 import type { Health } from '@thahaka/shared/types';
 import { initialSteps, retranscribe, runPipeline, type PipelineSteps } from '../analysis/pipeline';
 import { fixDuration } from '../audio/fixDuration';
-import { LaughPlot } from '../components/LaughPlot';
-import { JokeCard, LowConfidenceBadge, PipelineProgress, SummaryBar } from '../components/Report';
+import { LaughHeartbeat } from '../components/LaughHeartbeat';
+import { JokeCard, PipelineProgress, SummaryBar } from '../components/Report';
 import { RoomChip } from '../components/RoomCheck';
 import { SetInfoEditor } from '../components/SetInfoEditor';
 import { Transcript } from '../components/Transcript';
@@ -112,7 +112,7 @@ export function SetPage() {
     return (
       <section className="py-12 text-center">
         <p className="text-muted">{S.setNotFound}</p>
-        <Link to="/" className="mt-4 inline-block text-ochre underline">
+        <Link to="/" className="mt-4 inline-block font-bold underline">
           ← Home
         </Link>
       </section>
@@ -129,34 +129,45 @@ export function SetPage() {
   const canSeek = audioUrl ? seek : undefined;
   const transcribed = segments?.some((s) => s.status !== 'skipped');
   const keyNow = !!health?.stt[health.sttDefault];
+  const playingJoke = jokes?.find((j) => audioUrl && time > 0 && time >= j.start && time <= j.end)?.index;
+  const currentJoke = playingJoke ?? tappedJoke;
+  const maxLaughSec = Math.max(0, ...(summary?.scores.map((x) => x.laughSec) ?? [0]));
+  const pickJoke = (index: number) => {
+    const j = jokes?.find((x) => x.index === index);
+    if (!j) return;
+    setTappedJoke(index);
+    canSeek?.(Math.max(0, (laughs?.find((l) => l.id === j.laughIds[0])?.start ?? j.end) - 6));
+    document.querySelector(`[data-joke="${index}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  };
 
   return (
-    <article className="flex flex-col gap-5 pb-10">
-      <header>
-        <h1 className="text-2xl font-bold">{[set.venue, set.area].filter(Boolean).join(', ') || 'Untitled set'}</h1>
-        <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted">
-          {new Date(set.createdAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}
+    <article className="flex flex-col gap-6 pb-4">
+      <header className="flex flex-col gap-2">
+        <h1 className="text-3xl font-bold leading-tight tracking-tight">{[set.venue, set.area].filter(Boolean).join(', ') || S.untitledSet}</h1>
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <span className="label-mono text-muted">{new Date(set.createdAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</span>
           {Number.isFinite(set.roomBaselineDb) && <RoomChip baseline={set.roomBaselineDb} />}
-          {set.isDemo && demoMeta && <span className="rounded bg-haldi/15 px-2 py-0.5 text-xs font-medium text-ochre">{demoMeta.label}</span>}
-          {summary?.lowConfidence && <LowConfidenceBadge />}
+          {set.isDemo && demoMeta && <span className="label-mono rounded-md bg-haldi px-2 py-0.5">{demoMeta.label}</span>}
           <SetInfoEditor key={`${set.venue}|${set.area}|${set.crowdSize}`} set={set} />
         </div>
       </header>
 
       {waitingOffline && (
-        <div role="status" className="rounded-xl border border-haldi/50 bg-haldi/10 p-4">
-          <p className="font-semibold text-ochre">{S.processingWhenOnline}</p>
-          <p className="mt-1 text-sm text-muted">{S.offlineSaved}</p>
+        <div role="status" className="chunky rounded-2xl bg-haldi p-4">
+          <p className="font-bold">{S.processingWhenOnline}</p>
+          <p className="mt-1 text-sm">{S.offlineSaved}</p>
         </div>
       )}
 
       {(running || steps) && steps && <PipelineProgress steps={steps} finished={!running} />}
 
       {set.status === 'error' && !running && (
-        <div role="alert" className="rounded-xl border border-dead/50 bg-dead/10 p-4 text-sm">
-          <p>Analysis failed. {steps?.laughs.note}</p>
-          <button type="button" onClick={start} className="mt-2 rounded-lg bg-dead px-3 py-2 font-semibold text-white">
-            Retry
+        <div role="alert" className="chunky rounded-2xl bg-card p-4 text-sm">
+          <p className="font-bold text-dead">
+            {S.analysisFailed} {steps?.laughs.note}
+          </p>
+          <button type="button" onClick={start} className="mt-2 min-h-11 rounded-xl bg-ink px-4 font-bold text-paper">
+            {S.retry}
           </button>
         </div>
       )}
@@ -164,35 +175,75 @@ export function SetPage() {
       {!running && summary && <SummaryBar summary={summary} crowdSize={set.crowdSize} />}
 
       {!running && summary && (
-        <section aria-label="Debrief" className="flex items-start gap-3 rounded-xl border border-line bg-panel p-4">
+        <section aria-label={S.debrief} className="flex flex-col gap-2">
           <button
             type="button"
             onClick={speaking ? () => (stopSpeaking(), setSpeaking(false)) : sayDebrief}
-            className="min-h-12 shrink-0 rounded-xl bg-haldi px-4 font-semibold text-ink"
+            className="chunky flex min-h-14 items-center gap-3 rounded-full bg-haldi px-5 text-left font-bold active:translate-x-0.5 active:translate-y-0.5"
           >
-            {speaking ? S.stopSpeaking : S.replay}
+            <span className="flex-1">{speaking ? S.stopSpeaking : S.replay}</span>
+            {voice && voice !== 'none' && <span className="label-mono">{voice === 'bodhan' ? S.bodhanVoiceNote : S.browserVoiceNote}</span>}
           </button>
-          <div className="text-sm">
-            <p className="text-xs uppercase tracking-wide text-muted">
-              Debrief{voice && voice !== 'none' && ` · ${voice === 'bodhan' ? 'Bodhan voice' : S.browserVoiceNote}`}
-            </p>
-            <p aria-live="polite">{debriefText}</p>
-          </div>
+          <p aria-live="polite" className="px-1 text-sm text-ink/80">
+            {debriefText}
+          </p>
+        </section>
+      )}
+
+      {!running && laughs && jokes && summary && (
+        <LaughHeartbeat
+          durationSec={analysis?.durationSec ?? set.durationSec}
+          laughs={laughs}
+          jokes={jokes}
+          deadZones={summary.deadZones}
+          currentTime={audioUrl ? time : undefined}
+          selected={currentJoke}
+          onPick={pickJoke}
+          onSeek={canSeek}
+        />
+      )}
+      {audioUrl && (
+        <audio
+          ref={audio}
+          controls
+          src={audioUrl}
+          onLoadedMetadata={fixDuration}
+          onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
+          className="w-full"
+        />
+      )}
+
+      {!running && summary && jokes && (
+        <section aria-label={S.jokes} className="flex flex-col gap-4">
+          <h2 className="label-mono flex items-center gap-2">{S.jokes}</h2>
+          {jokes.length === 0 && <p className="text-muted">{S.noJokes}</p>}
+          {jokes.map((j, i) => (
+            <JokeCard
+              key={j.id}
+              joke={j}
+              score={summary.scores[i]!}
+              laughs={laughs?.filter((l) => j.laughIds.includes(l.id)) ?? []}
+              lowConfidence={summary.lowConfidence}
+              maxLaughSec={maxLaughSec}
+              selected={currentJoke === j.index}
+              onPlay={() => pickJoke(j.index)}
+            />
+          ))}
         </section>
       )}
 
       {!running && segments && !transcribed && !set.isDemo && (
-        <div className="rounded-xl border border-dashed border-line p-4 text-center text-muted">
-          <p>{keyNow ? 'Transcript unavailable' : S.transcriptUnavailable}</p>
+        <div className="rounded-2xl border-2 border-dashed border-ink/40 p-4 text-center text-muted">
+          <p>{keyNow ? S.transcriptFailed : S.transcriptUnavailable}</p>
           {keyNow && set.status === 'ready' && (
-            <button type="button" onClick={start} className="mt-2 rounded-lg bg-haldi px-3 py-2 font-semibold text-ink">
+            <button type="button" onClick={start} className="mt-2 min-h-11 rounded-xl bg-ink px-4 font-bold text-paper">
               {S.transcribeNow}
             </button>
           )}
         </div>
       )}
       {!running && untranscribed > 0 && keyNow && online && (
-        <div role="status" className="flex items-center justify-between gap-3 rounded-xl border border-dashed border-line p-3 text-sm">
+        <div role="status" className="flex items-center justify-between gap-3 rounded-2xl border-2 border-dashed border-ink/40 p-3 text-sm">
           <span className="text-muted">{S.someUntranscribed(untranscribed)}</span>
           <button
             type="button"
@@ -200,7 +251,7 @@ export function SetPage() {
               setSteps(initialSteps());
               void retranscribe(id, setSteps).catch((e: unknown) => console.error('Pipeline failed', e));
             }}
-            className="min-h-11 shrink-0 rounded-lg bg-haldi px-3 font-semibold text-ink"
+            className="min-h-11 shrink-0 rounded-xl bg-ink px-3 font-bold text-paper"
           >
             {S.retryTranscribe}
           </button>
@@ -217,65 +268,21 @@ export function SetPage() {
         />
       )}
 
-      {laughs && (analysis || set.isDemo) && (
-        <LaughPlot
-          durationSec={analysis?.durationSec ?? set.durationSec}
-          peaks={analysis?.peaks ?? []}
-          peaksPerSec={analysis?.peaksPerSec ?? 1}
-          events={laughs}
-          deadZones={summary?.deadZones}
-          currentTime={audioUrl ? time : undefined}
-          onSeek={canSeek}
-        />
-      )}
-      {audioUrl && (
-        <audio
-          ref={audio}
-          controls
-          src={audioUrl}
-          onLoadedMetadata={fixDuration}
-          onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
-          className="w-full"
-        />
-      )}
-
-      {!running && summary && jokes && (
-        <section aria-label="Jokes" className="flex flex-col gap-3">
-          <h2 className="flex items-center gap-2 text-lg font-semibold">
-            Jokes {summary.lowConfidence && <LowConfidenceBadge />}
-          </h2>
-          {jokes.length === 0 && <p className="text-muted">{S.noJokes}</p>}
-          {jokes.map((j, i) => (
-            <JokeCard
-              key={j.id}
-              joke={j}
-              score={summary.scores[i]!}
-              laughs={laughs?.filter((l) => j.laughIds.includes(l.id)) ?? []}
-              lowConfidence={summary.lowConfidence}
-              onPlay={() => {
-                setTappedJoke(j.index);
-                canSeek?.(Math.max(0, (laughs?.find((l) => l.id === j.laughIds[0])?.start ?? j.end) - 6));
-              }}
-            />
-          ))}
-        </section>
+      {!set.isDemo && set.status === 'ready' && (
+        <button type="button" onClick={() => void exportDemo(id)} className="self-start text-xs text-muted underline">
+          {S.exportDemo}
+        </button>
       )}
 
       {!running && jokes && (
         <VoiceCommands
           setId={id}
           jokes={jokes}
-          currentJoke={jokes.find((j) => audioUrl && time > 0 && time >= j.start && time <= j.end)?.index ?? tappedJoke}
+          currentJoke={currentJoke}
           selectedWord={selectedWord}
           onReplay={sayDebrief}
           onDone={() => setSelectedWord(null)}
         />
-      )}
-
-      {!set.isDemo && set.status === 'ready' && (
-        <button type="button" onClick={() => void exportDemo(id)} className="self-start text-xs text-muted underline">
-          Export for demo (consented sets only)
-        </button>
       )}
     </article>
   );
