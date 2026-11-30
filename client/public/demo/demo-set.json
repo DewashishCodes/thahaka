@@ -1,6 +1,10 @@
 {
- "version": "f94316e3f7bd",
- "label": "Pranit More, used with permission · laughs hand-marked (edited clip)",
+ "version": "d947304eca33",
+ "label": "Set taken from Pranit More show, all copyrights reserved to him",
+ "labelLink": {
+  "text": "Pranit More",
+  "url": "https://www.youtube.com/@morepranit"
+ },
  "audio": "/demo/demo-set.ogg",
  "set": {
   "id": "demo",
