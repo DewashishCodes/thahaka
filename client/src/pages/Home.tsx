@@ -5,6 +5,7 @@ import { ProviderChips } from '../components/ProviderChips';
 import { RecoverPrompt } from '../components/RecoverPrompt';
 import { SetCard } from '../components/SetCard';
 import { Reveal } from '../components/Reveal';
+import { LiveWaveform } from '../components/Waveforms';
 import { VoiceSetup } from '../components/VoiceSetup';
 import { GrinMark } from '../Layout';
 import { db } from '../db';
@@ -28,9 +29,9 @@ export function Home() {
   return (
     <div className="flex flex-col gap-7">
       <section className="hb-rise relative overflow-hidden rounded-3xl bg-ink px-5 pb-16 pt-6 text-paper">
-        <svg viewBox="0 0 260 60" preserveAspectRatio="none" aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-2 h-12 w-full opacity-60">
-          <path d={HERO_LINE} pathLength={1} fill="none" className="hb-loop stroke-haldi" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
-        </svg>
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-5 bottom-3 h-10 text-haldi opacity-60">
+          <LiveWaveform active bars={44} />
+        </div>
         <div className="relative flex items-start justify-between gap-4">
           <div>
             <p className="text-2xl font-bold leading-tight tracking-tight">{S.heroTitle}</p>
@@ -88,4 +89,3 @@ export function Home() {
   );
 }
 
-const HERO_LINE = 'M0 40 H30 L38 32 L46 50 L54 14 L62 56 L70 40 H110 L116 34 L122 46 L128 40 H170 L178 8 L186 58 L194 22 L202 50 L210 40 H260';

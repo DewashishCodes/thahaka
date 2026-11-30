@@ -166,16 +166,3 @@ export function MicIcon({ size = 20 }: { size?: number }) {
     </svg>
   );
 }
-
-/** A heartbeat line that scrolls while the mic is listening. */
-export function HeartbeatLine({ color = 'currentColor' }: { color?: string }) {
-  // Two identical beats, 220 units apart, so scrolling by half loops seamlessly.
-  const d =
-    'M0 32 H30 L36 22 L42 52 L48 8 L54 56 L60 32 H100 L104 26 L108 38 L112 32 H150 L156 4 L162 60 L168 14 L174 50 L180 32 H220 ' +
-    'H250 L256 22 L262 52 L268 8 L274 56 L280 32 H320 L324 26 L328 38 L332 32 H370 L376 4 L382 60 L388 14 L394 50 L400 32 H440';
-  return (
-    <svg className="hb-scroll absolute left-0 top-0 h-full" width="440" viewBox="0 0 440 64" preserveAspectRatio="none">
-      <path d={d} fill="none" stroke={color} strokeWidth="4" strokeLinejoin="round" />
-    </svg>
-  );
-}

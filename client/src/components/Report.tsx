@@ -3,22 +3,21 @@ import type { JokeScore, SetSummary } from '@thahaka/shared/metrics';
 import { mmss, S } from '@thahaka/shared/strings';
 import type { Joke, Laugh, Strength } from '@thahaka/shared/types';
 import type { PipelineSteps, StepKey } from '../analysis/pipeline';
+import { LiveWaveform } from './Waveforms';
 
 const stepLabel = (k: StepKey) => ({ laughs: S.stepLaughs, transcribe: S.stepTranscribe, jokes: S.stepJokes })[k];
 const STEPS: StepKey[] = ['laughs', 'transcribe', 'jokes'];
 
-const LOADER_PATH = 'M0 30 H40 L48 22 L56 40 L64 6 L72 52 L80 30 H120 L126 24 L132 36 L138 30 H180 L188 10 L196 50 L204 18 L212 42 L220 30 H260';
-
-/** PRD Step 5 progress: a heartbeat that keeps drawing while each step ticks independently. */
+/** PRD Step 5 progress: a live waveform keeps moving while each step ticks independently. */
 export function PipelineProgress({ steps, finished }: { steps: PipelineSteps; finished: boolean }) {
   const doneCount = STEPS.filter((k) => ['done', 'skipped', 'failed'].includes(steps[k].state)).length;
   const overall = finished ? 1 : (doneCount + (STEPS.map((k) => steps[k]).find((x) => x.state === 'running')?.progress ?? 0)) / STEPS.length;
   return (
     <section aria-live="polite" aria-label="Analysis progress" className="chunky hb-rise overflow-hidden rounded-2xl bg-card">
       {!finished && (
-        <svg viewBox="0 0 260 60" className="h-16 w-full bg-ink/[0.03]" preserveAspectRatio="none" aria-hidden="true">
-          <path d={LOADER_PATH} pathLength={1} fill="none" className="hb-loop stroke-ink" strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
-        </svg>
+        <div className="h-16 bg-ink/[0.03] px-4 py-3 text-ink/80">
+          <LiveWaveform active speaking bars={48} />
+        </div>
       )}
       <div className="h-1 bg-ink/[0.06]">
         <div className="h-full bg-haldi transition-[width] duration-500" style={{ width: `${overall * 100}%` }} />
