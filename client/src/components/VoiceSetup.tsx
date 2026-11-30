@@ -57,7 +57,7 @@ export function VoiceSetup() {
   return (
     <section aria-label={S.setupTitle} className="flex flex-col gap-4">
       <div>
-        <h1 className="text-4xl font-bold leading-[0.95] tracking-tight">{S.setupTitle}</h1>
+        <h1 className="text-3xl font-bold leading-tight tracking-tight">{S.setupTitle}</h1>
         <p className="mt-2 text-sm text-muted">{S.setupHint}</p>
       </div>
       <VoiceInput onText={onText} placeholder={S.setupPlaceholder} label={S.setupMic} />
@@ -67,13 +67,13 @@ export function VoiceSetup() {
         </p>
       )}
       {reply && (
-        <p aria-live="polite" className="hb-rise text-2xl font-bold leading-tight tracking-tight">
+        <p aria-live="polite" className="hb-rise text-lg font-semibold leading-snug">
           {reply}
         </p>
       )}
       <div className="grid grid-cols-2 gap-2 text-sm">
         {FIELDS.map((f, i) => (
-          <label key={f.key} className={`flex flex-col gap-0.5 rounded-xl border-2 border-ink bg-card px-3 py-2 ${shown(f.key) ? 'hb-rise' : ''}`} style={{ animationDelay: `${i * 0.08}s` }}>
+          <label key={f.key} className={`flex flex-col gap-0.5 rounded-xl border border-line bg-card px-3 py-2 focus-within:border-ink ${shown(f.key) ? 'hb-rise' : ''}`} style={{ animationDelay: `${i * 0.08}s` }}>
             <span className="label-mono text-muted">{f.label()}</span>
             <input
               key={shown(f.key)}
@@ -81,7 +81,7 @@ export function VoiceSetup() {
               inputMode={f.key === 'crowdSize' ? 'numeric' : undefined}
               placeholder="—"
               onBlur={(e) => e.target.value !== shown(f.key) && edit(f.key, e.target.value)}
-              className="min-h-8 bg-transparent text-base font-bold outline-none"
+              className="min-h-8 bg-transparent text-base font-medium outline-none"
             />
           </label>
         ))}

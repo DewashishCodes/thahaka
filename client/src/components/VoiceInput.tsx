@@ -33,7 +33,7 @@ export function VoiceInput({
   return (
     <div className="flex flex-col gap-2">
       {!supported && (
-        <p role="status" className="rounded-xl border-2 border-ink bg-haldi px-3 py-2 text-sm font-medium">
+        <p role="status" className="rounded-xl bg-ink/[0.05] px-3 py-2 text-sm">
           {S.voiceNeedsChrome}
         </p>
       )}
@@ -54,11 +54,11 @@ export function VoiceInput({
             onKeyDown={(e) => (e.key === ' ' || e.key === 'Enter') && !e.repeat && start()}
             onKeyUp={(e) => (e.key === ' ' || e.key === 'Enter') && stop()}
             onContextMenu={(e) => e.preventDefault()}
-            className={`relative flex min-h-14 flex-1 touch-none select-none items-center gap-3 overflow-hidden rounded-full bg-ink py-1.5 pl-1.5 pr-5 text-left font-bold text-paper transition-transform disabled:opacity-50 ${
+            className={`relative flex min-h-12 flex-1 touch-none select-none items-center gap-3 overflow-hidden rounded-full bg-ink py-1.5 pl-1.5 pr-5 text-left font-semibold text-paper transition-transform disabled:opacity-50 ${
               listening ? 'scale-[1.02]' : ''
             }`}
           >
-            <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-haldi text-ink ${listening ? 'hb-pulse' : ''}`}>
+            <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-haldi text-ink ${listening ? 'hb-pulse' : ''}`}>
               <MicIcon />
             </span>
             {listening ? (
@@ -79,7 +79,7 @@ export function VoiceInput({
             onClick={() => setTyping(!typing)}
             aria-pressed={typing}
             aria-label={S.typeInstead}
-            className={`min-h-14 min-w-14 rounded-full border-2 border-ink text-xl ${typing ? 'bg-haldi' : 'bg-card'}`}
+            className={`min-h-12 min-w-12 rounded-full border text-lg ${typing ? 'border-ink bg-card' : 'border-line bg-card text-muted'}`}
           >
             ⌨
           </button>
@@ -93,9 +93,9 @@ export function VoiceInput({
             placeholder={placeholder}
             aria-label={placeholder}
             disabled={disabled}
-            className="min-h-12 flex-1 rounded-xl border-2 border-ink bg-card px-3 text-base"
+            className="min-h-12 flex-1 rounded-xl border border-line bg-card px-3 text-base focus:border-ink"
           />
-          <button type="submit" disabled={disabled} className="min-h-12 rounded-xl border-2 border-ink bg-haldi px-4 font-bold text-ink">
+          <button type="submit" disabled={disabled} className="min-h-12 rounded-xl bg-ink px-4 font-semibold text-paper">
             {S.send}
           </button>
         </form>

@@ -21,13 +21,13 @@ export function ProviderChips() {
   ];
 
   return (
-    <ul className="flex flex-wrap gap-2" aria-label="Providers">
+    <ul className="flex flex-wrap gap-x-4 gap-y-1" aria-label="Providers">
       {chips.map((text) => {
         const ok = !text.endsWith(S.keyNotSet);
         return (
           <li
             key={text}
-            className={`label-mono flex items-center gap-1.5 rounded-full border-2 px-3 py-1 ${ok ? 'border-ink bg-card' : 'border-ink/25 text-muted'}`}
+            className={`flex items-center gap-1.5 text-xs ${ok ? 'text-ink' : 'text-muted'}`}
           >
             <span aria-hidden="true" className={`h-2 w-2 rounded-full ${ok ? 'bg-ok' : 'bg-ink/25'}`} />
             {text}

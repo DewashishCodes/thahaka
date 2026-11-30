@@ -131,10 +131,10 @@ export function VoiceCommands({
   };
 
   return (
-    <section aria-label="Voice edits" className="sticky bottom-0 z-20 -mx-4 flex flex-col gap-2 border-t-2 border-ink bg-paper/95 px-4 pb-4 pt-3 backdrop-blur">
+    <section aria-label="Voice edits" className="sticky bottom-0 z-20 -mx-4 flex flex-col gap-2 border-t border-line bg-paper/95 px-4 pb-4 pt-3 backdrop-blur">
       <div aria-live="polite" className="flex flex-col gap-2">
         {toast && (
-          <div role="status" className={`hb-rise flex items-center justify-between gap-3 rounded-xl border-2 px-3 py-2 text-sm font-medium ${toast.error ? 'border-dead bg-card text-dead' : 'border-ink bg-haldi text-ink'}`}>
+          <div role="status" className={`hb-rise flex items-center justify-between gap-3 rounded-xl border px-3 py-2 text-sm ${toast.error ? 'border-dead/30 bg-card text-dead' : 'border-line bg-card text-ink'}`}>
             <span>{toast.text}</span>
             {toast.undo && (
               <button
@@ -158,7 +158,7 @@ export function VoiceCommands({
             <p className="w-full font-bold">
               {confirm.intent === 'merge' ? confirmMerge(confirm.a, confirm.b) : confirm.intent === 'delete' ? confirmDelete(confirm.joke) : ''}
             </p>
-            <button type="button" onClick={() => void run(confirm)} className="min-h-11 flex-1 rounded-xl border-2 border-ink bg-haldi font-bold text-ink">
+            <button type="button" onClick={() => void run(confirm)} className="min-h-11 flex-1 rounded-xl bg-ink font-semibold text-paper">
               {S.yes}
             </button>
             <button
@@ -167,7 +167,7 @@ export function VoiceCommands({
                 setConfirm(null);
                 showToast({ text: S.cancelled });
               }}
-              className="min-h-11 flex-1 rounded-xl border-2 border-ink bg-card font-bold"
+              className="min-h-11 flex-1 rounded-xl border border-line bg-card font-bold"
             >
               {S.no}
             </button>
@@ -178,14 +178,14 @@ export function VoiceCommands({
             <p className="text-sm font-bold">{S.whichOne}</p>
             <div className="flex flex-wrap gap-2">
               {choices.map((c) => (
-                <button key={JSON.stringify(c)} type="button" onClick={() => handle(c)} className="min-h-11 flex-1 rounded-xl border-2 border-ink bg-paper px-3 text-left font-medium hover:bg-haldi">
+                <button key={JSON.stringify(c)} type="button" onClick={() => handle(c)} className="min-h-11 flex-1 rounded-xl border border-line bg-paper px-3 text-left font-medium hover:border-ink">
                   {describeCommand(c)}
                 </button>
               ))}
             </div>
           </div>
         )}
-        {help && <p className="hb-rise rounded-xl border-2 border-ink bg-card px-3 py-2 text-sm font-medium">{S.commandNotUnderstood}</p>}
+        {help && <p className="hb-rise rounded-xl border border-line bg-card px-3 py-2 text-sm font-medium">{S.commandNotUnderstood}</p>}
         {heard && (
           <p className="text-xs text-muted">
             {S.heard}: “{heard}” {busy && `· ${S.thinking}`}
@@ -207,7 +207,7 @@ export function VoiceHelp() {
       <dl className="chunky mt-2 grid max-h-[40vh] grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 overflow-y-auto rounded-2xl bg-card p-3">
         {S.voiceExamples.map(([k, v]) => (
           <div key={k} className="contents">
-            <dt className="label-mono pt-0.5 text-muted">{k}</dt>
+            <dt className="pt-0.5 text-xs text-muted">{k}</dt>
             <dd>{v.includes('“') ? v : `“${v}”`}</dd>
           </div>
         ))}

@@ -21,23 +21,23 @@ export function SetCard({ set, badge, jokes, laughs = [] }: { set: ComedySet; ba
   return (
     <Link
       to={`/set/${set.id}`}
-      className="chunky block rounded-2xl bg-card p-4 transition-transform hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5"
+      className="chunky block rounded-2xl bg-card p-4 transition-colors hover:border-ink/40"
     >
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-lg font-bold tracking-tight">{[set.venue, set.area].filter(Boolean).join(', ') || S.untitledSet}</h3>
-        {badge && <span className="label-mono shrink-0 rounded-md bg-haldi px-2 py-0.5">{badge}</span>}
+        <h3 className="font-bold tracking-tight">{[set.venue, set.area].filter(Boolean).join(', ') || S.untitledSet}</h3>
+        {badge && <span className="shrink-0 rounded-md bg-ink/[0.06] px-2 py-0.5 text-xs font-medium">{badge}</span>}
       </div>
       <p className="label-mono mt-1 text-muted">{facts.join(' · ')}</p>
       {line && (
-        <svg viewBox={`0 0 ${HEARTBEAT.width} ${HEARTBEAT.height}`} preserveAspectRatio="none" className="hb-reveal mt-3 h-10 w-full" aria-hidden="true">
-          <path d={line} fill="none" className="stroke-ink" strokeWidth={2} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+        <svg viewBox={`0 0 ${HEARTBEAT.width} ${HEARTBEAT.height}`} preserveAspectRatio="none" className="hb-reveal mt-3 h-8 w-full" aria-hidden="true">
+          <path d={line} fill="none" className="stroke-ink/70" strokeWidth={1.5} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
         </svg>
       )}
       {(noisy || small || set.status === 'pending') && (
         <div className="mt-2 flex flex-wrap gap-1.5">
           {set.status === 'pending' && <span className="label-mono rounded-md bg-haldi px-2 py-0.5">{navigator.onLine ? S.stepLaughs : S.processingWhenOnline}</span>}
-          {noisy && <span className="label-mono rounded-md border-2 border-dead px-2 py-0.5 text-dead">{S.roomNoisy}</span>}
-          {small && <span className="label-mono rounded-md border-2 border-dead px-2 py-0.5 text-dead">{S.lowConfidence}</span>}
+          {noisy && <span className="label-mono rounded-md border border-dead/40 px-2 py-0.5 text-dead">{S.roomNoisy}</span>}
+          {small && <span className="label-mono rounded-md border border-dead/40 px-2 py-0.5 text-dead">{S.lowConfidence}</span>}
         </div>
       )}
     </Link>

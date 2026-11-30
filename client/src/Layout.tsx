@@ -21,7 +21,7 @@ function LanguageSwitcher() {
       <select
         value={locale}
         onChange={(e) => changeLocale(e.target.value as Locale)}
-        className="label-mono min-h-10 cursor-pointer rounded-full border-2 border-ink bg-card px-3"
+        className="min-h-10 cursor-pointer rounded-full border border-line bg-transparent px-3 text-sm"
       >
         {LOCALES.map((l) => (
           <option key={l.id} value={l.id}>
@@ -38,8 +38,8 @@ export function Layout() {
     <div className="mx-auto flex min-h-dvh max-w-xl flex-col px-4">
       <header className="flex items-center gap-3 py-4">
         <Link to="/" className="flex items-center gap-2" aria-label="Thahaka home">
-          <GrinMark size={34} />
-          <span className="text-2xl font-bold tracking-tight">thahaka</span>
+          <GrinMark size={28} />
+          <span className="text-xl font-bold tracking-tight">thahaka</span>
         </Link>
         <span className="flex-1" />
         <LanguageSwitcher />

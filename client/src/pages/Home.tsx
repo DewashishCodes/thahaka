@@ -33,19 +33,19 @@ export function Home() {
 
       <Link
         to="/record"
-        className="flex min-h-16 w-full items-center justify-center gap-3 rounded-full bg-ink text-lg font-bold text-paper shadow-[4px_4px_0_var(--color-haldi)] active:translate-x-0.5 active:translate-y-0.5"
+        className="flex min-h-14 w-full items-center justify-center gap-3 rounded-full bg-ink text-base font-semibold text-paper transition-transform active:scale-[0.98]"
       >
-        <span className="hb-pulse h-6 w-6 rounded-full bg-haldi" aria-hidden="true" />
+        <span className="h-3 w-3 rounded-full bg-tomato" aria-hidden="true" />
         {S.recordSet}
       </Link>
 
       <section className="flex flex-col gap-2">
-        <h2 className="label-mono text-muted">{S.demoSet}</h2>
+        <h2 className="text-sm font-bold">{S.demoSet}</h2>
         {demo && <SetCard set={demo.set} badge={demoMeta?.label ?? S.sampleData} jokes={demo.jokes} laughs={demo.laughs} />}
       </section>
 
       <section className="flex flex-col gap-2">
-        <h2 className="label-mono text-muted">{S.pastSets}</h2>
+        <h2 className="text-sm font-bold">{S.pastSets}</h2>
         {past.length === 0 ? (
           <p className="text-sm text-muted">{S.noSetsYet}</p>
         ) : (

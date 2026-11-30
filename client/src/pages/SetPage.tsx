@@ -143,17 +143,17 @@ export function SetPage() {
   return (
     <article className="flex flex-col gap-6 pb-4">
       <header className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold leading-tight tracking-tight">{[set.venue, set.area].filter(Boolean).join(', ') || S.untitledSet}</h1>
+        <h1 className="text-2xl font-bold leading-tight tracking-tight">{[set.venue, set.area].filter(Boolean).join(', ') || S.untitledSet}</h1>
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <span className="label-mono text-muted">{new Date(set.createdAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</span>
           {Number.isFinite(set.roomBaselineDb) && <RoomChip baseline={set.roomBaselineDb} />}
-          {set.isDemo && demoMeta && <span className="label-mono rounded-md bg-haldi px-2 py-0.5">{demoMeta.label}</span>}
+          {set.isDemo && demoMeta && <span className="rounded-md bg-ink/[0.06] px-2 py-0.5 text-xs font-medium">{demoMeta.label}</span>}
           <SetInfoEditor key={`${set.venue}|${set.area}|${set.crowdSize}`} set={set} />
         </div>
       </header>
 
       {waitingOffline && (
-        <div role="status" className="chunky rounded-2xl bg-haldi p-4">
+        <div role="status" className="chunky rounded-2xl bg-card p-4">
           <p className="font-bold">{S.processingWhenOnline}</p>
           <p className="mt-1 text-sm">{S.offlineSaved}</p>
         </div>
@@ -179,10 +179,10 @@ export function SetPage() {
           <button
             type="button"
             onClick={speaking ? () => (stopSpeaking(), setSpeaking(false)) : sayDebrief}
-            className="chunky flex min-h-14 items-center gap-3 rounded-full bg-haldi px-5 text-left font-bold active:translate-x-0.5 active:translate-y-0.5"
+            className="flex min-h-12 items-center gap-3 self-start rounded-full bg-ink px-5 text-left font-semibold text-paper transition-transform active:scale-[0.98]"
           >
-            <span className="flex-1">{speaking ? S.stopSpeaking : S.replay}</span>
-            {voice && voice !== 'none' && <span className="label-mono">{voice === 'bodhan' ? S.bodhanVoiceNote : S.browserVoiceNote}</span>}
+            <span>{speaking ? S.stopSpeaking : S.replay}</span>
+            {voice && voice !== 'none' && <span className="text-xs font-normal text-paper/70">{voice === 'bodhan' ? S.bodhanVoiceNote : S.browserVoiceNote}</span>}
           </button>
           <p aria-live="polite" className="px-1 text-sm text-ink/80">
             {debriefText}
@@ -215,7 +215,7 @@ export function SetPage() {
 
       {!running && summary && jokes && (
         <section aria-label={S.jokes} className="flex flex-col gap-4">
-          <h2 className="label-mono flex items-center gap-2">{S.jokes}</h2>
+          <h2 className="text-sm font-bold">{S.jokes}</h2>
           {jokes.length === 0 && <p className="text-muted">{S.noJokes}</p>}
           {jokes.map((j, i) => (
             <JokeCard
@@ -233,7 +233,7 @@ export function SetPage() {
       )}
 
       {!running && segments && !transcribed && !set.isDemo && (
-        <div className="rounded-2xl border-2 border-dashed border-ink/40 p-4 text-center text-muted">
+        <div className="rounded-2xl border border-dashed border-line p-4 text-center text-muted">
           <p>{keyNow ? S.transcriptFailed : S.transcriptUnavailable}</p>
           {keyNow && set.status === 'ready' && (
             <button type="button" onClick={start} className="mt-2 min-h-11 rounded-xl bg-ink px-4 font-bold text-paper">
@@ -243,7 +243,7 @@ export function SetPage() {
         </div>
       )}
       {!running && untranscribed > 0 && keyNow && online && (
-        <div role="status" className="flex items-center justify-between gap-3 rounded-2xl border-2 border-dashed border-ink/40 p-3 text-sm">
+        <div role="status" className="flex items-center justify-between gap-3 rounded-2xl border border-dashed border-line p-3 text-sm">
           <span className="text-muted">{S.someUntranscribed(untranscribed)}</span>
           <button
             type="button"

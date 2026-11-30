@@ -48,38 +48,38 @@ export function LaughHeartbeat({
   return (
     <section aria-label={S.timeline} className="flex flex-col gap-2">
       <div className="flex items-baseline justify-between">
-        <h2 className="label-mono">{S.timeline}</h2>
+        <h2 className="text-sm font-bold">{S.timeline}</h2>
         <span className="label-mono text-muted">{mmss(dur)}</span>
       </div>
       <div
-        className={`relative h-48 select-none ${onSeek ? 'cursor-pointer' : ''}`}
+        className={`relative h-40 select-none ${onSeek ? 'cursor-pointer' : ''}`}
         onClick={seekAt}
         role="img"
         aria-label={`${laughs.length} laughs, ${deadZones.length} ${S.deadZones}, over ${mmss(dur)}`}
       >
         <svg viewBox={`0 0 ${H.width} ${H.height}`} preserveAspectRatio="none" className="absolute inset-0 h-full w-full overflow-visible" aria-hidden="true">
           {deadZones.map((z) => (
-            <rect key={z.start} x={(z.start / dur) * H.width} y={0} width={((z.end - z.start) / dur) * H.width} height={H.height} className="fill-tomato/10" />
+            <rect key={z.start} x={(z.start / dur) * H.width} y={0} width={((z.end - z.start) / dur) * H.width} height={H.height} className="fill-tomato/[0.06]" />
           ))}
           <g className="hb-reveal">
-            <path d={hb.path} fill="none" className="stroke-ink" strokeWidth={2.6} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+            <path d={hb.path} fill="none" className="stroke-ink" strokeWidth={2} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
             {hb.uncertainPath && (
-              <path d={hb.uncertainPath} fill="none" className="stroke-ink/60" strokeWidth={2} strokeDasharray="4 4" vectorEffect="non-scaling-stroke" />
+              <path d={hb.uncertainPath} fill="none" className="stroke-ink/40" strokeWidth={1.6} strokeDasharray="3 4" vectorEffect="non-scaling-stroke" />
             )}
             {deadZones.map((z) => (
               <path
                 key={z.start}
                 d={`M${(z.start / dur) * H.width} ${H.baseline} H${(z.end / dur) * H.width}`}
                 className="stroke-tomato"
-                strokeWidth={4}
+                strokeWidth={2.5}
                 vectorEffect="non-scaling-stroke"
               />
             ))}
           </g>
-          <path d={`M0 ${H.height - 4} H${H.width}`} className="stroke-ink" strokeWidth={2} vectorEffect="non-scaling-stroke" />
+          <path d={`M0 ${H.height - 4} H${H.width}`} className="stroke-line" strokeWidth={1} vectorEffect="non-scaling-stroke" />
         </svg>
         {longest && (
-          <span className="label-mono pointer-events-none absolute text-dead" style={{ left: `${(longest.start / dur) * 100 + 1}%`, top: '74%' }}>
+          <span className="pointer-events-none absolute text-[11px] text-dead/80" style={{ left: `${(longest.start / dur) * 100 + 1}%`, top: '74%' }}>
             {S.flatline(Math.round(longest.duration))}
           </span>
         )}
@@ -96,8 +96,8 @@ export function LaughHeartbeat({
               e.stopPropagation();
               onPick?.(p.index);
             }}
-            className={`hb-pin absolute flex h-8 w-8 items-center justify-center rounded-full border-2 border-ink text-sm font-bold transition-colors before:absolute before:-inset-2 before:content-[''] ${
-              selected === p.index ? 'bg-haldi text-ink' : 'bg-ink text-paper'
+            className={`hb-pin absolute flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-bold transition-colors before:absolute before:-inset-3 before:content-[''] ${
+              selected === p.index ? 'bg-haldi text-ink ring-2 ring-paper' : 'bg-ink text-paper ring-2 ring-paper'
             }`}
             style={{ left: `${p.x}%`, top: `${Math.max(p.y, 8)}%`, animationDelay: `${0.5 + i * 0.12}s` }}
           >

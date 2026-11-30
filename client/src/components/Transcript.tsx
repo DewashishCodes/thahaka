@@ -27,7 +27,7 @@ export function Transcript({
   return (
     <section className="chunky rounded-2xl bg-card p-4" aria-label="Transcript">
       <div className="mb-2 flex items-center justify-between">
-        <h2 className="label-mono">{S.transcript}</h2>
+        <h2 className="text-sm font-bold">{S.transcript}</h2>
         <div className="flex gap-2">
         {onSelectWord && (
           <button
@@ -37,7 +37,7 @@ export function Transcript({
               setOriginal(false);
               onSelectWord(null);
             }}
-            className={`min-h-10 rounded-full border-2 border-ink px-3 text-xs font-bold ${fixing ? 'bg-haldi' : 'bg-card'}`}
+            className={`min-h-10 rounded-full border px-3 text-xs font-medium ${fixing ? 'border-ink' : 'border-line text-muted'}`}
             aria-pressed={fixing}
           >
             {S.wordFix}
@@ -47,7 +47,7 @@ export function Transcript({
           <button
             type="button"
             onClick={() => setOriginal(!original)}
-            className="min-h-10 rounded-full border-2 border-ink bg-card px-3 text-xs font-bold"
+            className="min-h-10 rounded-full border border-line px-3 text-xs font-medium text-muted"
             aria-pressed={original}
           >
             {original ? S.roman : S.originalScript}
@@ -88,7 +88,7 @@ export function Transcript({
                 type="button"
                 disabled={!onSeek}
                 onClick={() => onSeek?.(s.start)}
-                className={`w-full rounded-lg border-l-2 px-2 py-1 text-left disabled:cursor-default ${dead ? 'border-dead bg-dead/5' : 'border-transparent'} ${active ? 'bg-haldi/15' : ''}`}
+                className={`w-full rounded-lg border-l-2 px-2 py-1 text-left disabled:cursor-default ${dead ? 'border-dead/40' : 'border-transparent'} ${active ? 'bg-haldi/20' : ''}`}
               >
                 <span className="mr-2 text-xs tabular-nums text-muted">{mmss(s.start)}</span>
                 <span className={s.status === 'untranscribed' ? 'italic text-muted' : ''}>{text}</span>

@@ -24,7 +24,7 @@ export function PipelineProgress({ steps, finished }: { steps: PipelineSteps; fi
               {s.note && <span className="text-sm text-muted">({s.note})</span>}
             </span>
             {s.state === 'running' && s.progress !== undefined && (
-              <div className="ml-7 h-2.5 overflow-hidden rounded-full border-2 border-ink bg-paper">
+              <div className="ml-7 h-1.5 overflow-hidden rounded-full bg-ink/[0.07]">
                 <div className="h-full bg-haldi transition-[width]" style={{ width: `${s.progress * 100}%` }} />
               </div>
             )}
@@ -40,40 +40,36 @@ export function PipelineProgress({ steps, finished }: { steps: PipelineSteps; fi
 }
 
 export function LowConfidenceBadge() {
-  return <span className="label-mono rounded-md border-2 border-dead px-2 py-0.5 text-dead">{S.lowConfidence}</span>;
+  return <span className="rounded-md bg-dead/[0.07] px-2 py-0.5 text-xs font-medium text-dead">{S.lowConfidence}</span>;
 }
 
-/** PRD Step 7 summary: the three numbers that matter, big and bold. */
+/** PRD Step 7 summary: three numbers in one quiet row, details underneath. */
 export function SummaryBar({ summary, crowdSize }: { summary: SetSummary; crowdSize?: number }) {
   const dz = summary.deadZones.length;
+  const stat = (value: string, label: string, tone = '') => (
+    <div className="flex-1 px-4 py-3">
+      <div className={`text-3xl font-bold leading-none tracking-tight tabular-nums ${tone}`}>{value}</div>
+      <div className="label-mono mt-1.5 text-muted">{label}</div>
+    </div>
+  );
   return (
     <section aria-label="Summary" className="flex flex-col gap-3">
-      <div className="grid grid-cols-3 gap-2">
-        <div className="chunky rounded-2xl bg-haldi px-3 py-2.5">
-          <div className="text-4xl font-bold leading-none tracking-tight tabular-nums">{summary.laughsPerMinute.toFixed(1)}</div>
-          <div className="label-mono mt-1">{S.laughsPerMin}</div>
-        </div>
-        <div className="chunky rounded-2xl bg-card px-3 py-2.5">
-          <div className="text-4xl font-bold leading-none tabular-nums">{summary.jokeCount}</div>
-          <div className="label-mono mt-1">{S.jokes}</div>
-        </div>
-        <div className={`chunky rounded-2xl px-3 py-2.5 ${dz ? 'bg-tomato text-white' : 'bg-card'}`}>
-          <div className="text-4xl font-bold leading-none tabular-nums">{dz}</div>
-          <div className="label-mono mt-1">{S.deadZones}</div>
-        </div>
+      <div className="chunky flex divide-x divide-line rounded-2xl bg-card">
+        {stat(summary.laughsPerMinute.toFixed(1), S.laughsPerMin)}
+        {stat(String(summary.jokeCount), S.jokes)}
+        {stat(String(dz), S.deadZones, dz ? 'text-dead' : '')}
       </div>
-      <p className="text-sm">
-        <span className="label-mono text-muted">{S.duration} </span>
-        <b className="tabular-nums">{mmss(summary.durationSec)}</b>
-        <span className="label-mono ml-3 text-muted">{S.crowd} </span>
-        <b>{crowdSize ? S.people(crowdSize) : '—'}</b>
+      <p className="flex flex-wrap gap-x-4 gap-y-1 px-1 text-sm text-muted">
+        <span>
+          {S.duration} <span className="text-ink tabular-nums">{mmss(summary.durationSec)}</span>
+        </span>
+        <span>
+          {S.crowd} <span className="text-ink">{crowdSize ? S.people(crowdSize) : '—'}</span>
+        </span>
         {summary.best && (
-          <>
-            <span className="label-mono ml-3 text-muted">{S.bestJoke} </span>
-            <b>
-              #{summary.best.index} {summary.best.title}
-            </b>
-          </>
+          <span>
+            {S.bestJoke} <span className="text-ink">#{summary.best.index} {summary.best.title}</span>
+          </span>
         )}
       </p>
       {summary.lowConfidence && (
@@ -85,10 +81,10 @@ export function SummaryBar({ summary, crowdSize }: { summary: SetSummary; crowdS
   );
 }
 
-const STAMP: Record<Strength, string> = {
-  Chuckle: 'bg-card',
-  Laugh: 'bg-card',
-  Big: 'bg-haldi',
+const STRENGTH_TONE: Record<Strength, string> = {
+  Chuckle: 'text-muted',
+  Laugh: 'text-ink',
+  Big: 'bg-haldi text-ink px-2 rounded-md',
 };
 
 /** "Bad joke or bad room?" explainer next to the room-relative score. */
@@ -104,7 +100,7 @@ export function RoomRelativeHelp() {
           e.stopPropagation();
           setOpen(!open);
         }}
-        className="relative ml-1 inline-flex h-6 w-6 items-center justify-center rounded-full border-2 border-ink text-xs font-bold before:absolute before:-inset-3 before:content-['']"
+        className="relative ml-1 inline-flex h-5 w-5 items-center justify-center rounded-full border border-line text-[10px] text-muted before:absolute before:-inset-3 before:content-['']"
       >
         ?
       </button>
@@ -141,62 +137,55 @@ export function JokeCard({
   return (
     <article
       data-joke={joke.index}
-      className={`relative rounded-2xl border-2 border-ink p-4 transition-[box-shadow,transform] ${
-        selected ? 'bg-card shadow-[6px_6px_0_var(--color-ink)]' : 'bg-card/70 shadow-[3px_3px_0_var(--color-ink)]'
-      } ${onPlay ? 'cursor-pointer active:translate-x-0.5 active:translate-y-0.5' : ''}`}
+      className={`rounded-2xl border bg-card p-4 transition-[border-color,box-shadow] ${
+        selected ? 'border-ink/60 shadow-[0_8px_24px_-16px_rgb(20_20_20/0.35)]' : 'border-line'
+      } ${onPlay ? 'cursor-pointer' : ''}`}
       onClick={onPlay}
     >
-      <span
-        key={selected ? 'on' : 'off'}
-        className={`${selected ? 'hb-stamp' : ''} absolute -top-3 right-3 rounded-lg border-2 border-ink px-2.5 py-0.5 text-sm font-bold ${STAMP[score.strength]}`}
-      >
-        {S.strength[score.strength]}
-      </span>
       <header className="flex items-center gap-3">
-        <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-ink text-sm font-bold ${selected ? 'bg-haldi' : 'bg-ink text-paper'}`}>
+        <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${selected ? 'bg-haldi text-ink' : 'bg-ink/[0.07] text-ink'}`}>
           {joke.index}
         </span>
-        <h3 className="text-lg font-bold leading-tight tracking-tight">{joke.title}</h3>
+        <h3 className="flex-1 font-bold leading-tight tracking-tight">{joke.title}</h3>
+        <span className={`text-sm font-medium ${STRENGTH_TONE[score.strength]}`}>{S.strength[score.strength]}</span>
       </header>
-      {joke.punchlineText && <p className="mt-2 text-sm text-ink/80">“{joke.punchlineText}”</p>}
+      {joke.punchlineText && <p className="mt-2 text-sm leading-relaxed text-ink/75">“{joke.punchlineText}”</p>}
       <div className="mt-3 flex items-center gap-3">
-        <span className="h-3 flex-1 overflow-hidden rounded-full bg-ink/10">
-          <span className={`hb-fill block h-full rounded-full ${score.strength === 'Big' ? 'bg-haldi' : 'bg-ink'}`} style={{ width: `${fill}%` }} />
+        <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-ink/[0.07]">
+          <span className={`hb-fill block h-full rounded-full ${score.strength === 'Big' ? 'bg-haldi' : 'bg-ink/70'}`} style={{ width: `${fill}%` }} />
         </span>
-        <span className="label-mono w-12 text-right tabular-nums">{score.laughSec.toFixed(1)} s</span>
+        <span className="w-12 text-right text-xs text-muted tabular-nums">{score.laughSec.toFixed(1)} s</span>
       </div>
-      <dl className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm">
-        <div>
-          <dt className="inline text-muted">{S.score} </dt>
-          <dd className="inline font-bold tabular-nums">{score.score.toFixed(1)}</dd>
-        </div>
-        <div>
-          <dt className="inline text-muted">{S.roomRelative} </dt>
-          <dd className="inline font-bold tabular-nums">
-            {score.roomRelative === null ? S.notApplicable : `${score.roomRelative.toFixed(2)}×`}
-            <RoomRelativeHelp />
-          </dd>
-        </div>
-      </dl>
-      <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs">
-        {lowConfidence && <LowConfidenceBadge />}
-        {joke.isCrowdWork && <span className="label-mono rounded-md bg-ink/10 px-2 py-0.5">{S.crowdWork}</span>}
-        {uncertain > 0 && (
-          <span className="label-mono rounded-md border-2 border-dashed border-ink/50 px-2 py-0.5">
-            {uncertain} {S.uncertainLaughs}
-          </span>
-        )}
-        {joke.tags.map((t) => (
-          <span key={t} className="rounded-md bg-ink px-2 py-0.5 font-bold text-haldi">
-            #{t}
-          </span>
-        ))}
-        <span className="label-mono text-muted">
+      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
+        <span>
+          {S.score} <span className="text-ink tabular-nums">{score.score.toFixed(1)}</span>
+        </span>
+        <span className="inline-flex items-center">
+          {S.roomRelative} <span className="ml-1 text-ink tabular-nums">{score.roomRelative === null ? S.notApplicable : `${score.roomRelative.toFixed(2)}×`}</span>
+          <RoomRelativeHelp />
+        </span>
+        <span className="tabular-nums">
           {mmss(joke.start)}–{mmss(joke.end)}
         </span>
       </div>
+      {(lowConfidence || joke.isCrowdWork || uncertain > 0 || joke.tags.length > 0) && (
+        <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs">
+          {lowConfidence && <LowConfidenceBadge />}
+          {joke.isCrowdWork && <span className="rounded-md bg-ink/[0.06] px-2 py-0.5">{S.crowdWork}</span>}
+          {uncertain > 0 && (
+            <span className="rounded-md border border-dashed border-line px-2 py-0.5 text-muted">
+              {uncertain} {S.uncertainLaughs}
+            </span>
+          )}
+          {joke.tags.map((t) => (
+            <span key={t} className="rounded-md bg-ink/[0.06] px-2 py-0.5 font-medium">
+              #{t}
+            </span>
+          ))}
+        </div>
+      )}
       {joke.notes.length > 0 && (
-        <ul className="mt-2 list-disc pl-5 text-sm text-ink/80">
+        <ul className="mt-2 list-disc pl-5 text-sm text-ink/75">
           {joke.notes.map((n, i) => (
             <li key={i}>{n}</li>
           ))}

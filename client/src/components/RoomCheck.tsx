@@ -9,7 +9,7 @@ export function RoomChip({ baseline }: { baseline: number }) {
   const noisy = isNoisyRoom(baseline);
   return (
     <span
-      className={`label-mono rounded-full border-2 px-3 py-1 ${noisy ? 'border-dead text-dead' : 'border-ink'}`}
+      className={`rounded-full border px-3 py-1 text-xs font-medium ${noisy ? 'border-dead/40 text-dead' : 'border-line'}`}
     >
       {noisy ? S.roomNoisy : S.roomOk} · {baseline.toFixed(0)} dBFS
     </span>
@@ -44,7 +44,7 @@ export function RoomCheck({ stream, onStart }: { stream: MediaStream; onStart: (
 
   return (
     <section className="flex flex-col items-center gap-6 py-8 text-center">
-      <h1 className="text-3xl font-bold tracking-tight">{done ? S.ready : S.roomChecking}</h1>
+      <h1 className="text-2xl font-bold tracking-tight">{done ? S.ready : S.roomChecking}</h1>
       <LevelBar value={level} label={S.micLevel} />
       <div aria-live="polite" className="min-h-8">
         {baseline !== null ? (
@@ -59,7 +59,7 @@ export function RoomCheck({ stream, onStart }: { stream: MediaStream; onStart: (
         <button
           type="button"
           onClick={() => onStart(baseline)}
-          className="chunky h-32 w-32 rounded-full bg-haldi text-2xl font-bold text-ink active:scale-95"
+          className="h-28 w-28 rounded-full bg-ink text-xl font-bold text-paper active:scale-95"
         >
           {S.start}
         </button>

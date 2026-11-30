@@ -9,7 +9,7 @@ export function SetInfoEditor({ set }: { set: ComedySet }) {
   const [open, setOpen] = useState(false);
   if (!open)
     return (
-      <button type="button" onClick={() => setOpen(true)} className="label-mono min-h-11 rounded-full border-2 border-ink bg-card px-3">
+      <button type="button" onClick={() => setOpen(true)} className="label-mono min-h-11 rounded-full border border-line bg-card px-3">
         {S.editSetInfo}
       </button>
     );
@@ -38,7 +38,7 @@ export function SetInfoEditor({ set }: { set: ComedySet }) {
       ).map(([name, label, value]) => (
         <label key={name} className="flex flex-col gap-1">
           <span className="label-mono text-muted">{label}</span>
-          <input name={name} defaultValue={value} inputMode={name === 'crowd' ? 'numeric' : undefined} className="min-h-11 rounded-lg border-2 border-ink bg-card px-2 font-bold" />
+          <input name={name} defaultValue={value} inputMode={name === 'crowd' ? 'numeric' : undefined} className="min-h-11 rounded-lg border border-line bg-card px-2 font-bold" />
         </label>
       ))}
       <div className="col-span-3 flex gap-2">
