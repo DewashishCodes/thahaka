@@ -79,7 +79,7 @@ export function LaughHeartbeat({
           <path d={`M0 ${H.height - 4} H${H.width}`} className="stroke-ink" strokeWidth={2} vectorEffect="non-scaling-stroke" />
         </svg>
         {longest && (
-          <span className="label-mono pointer-events-none absolute text-dead" style={{ left: `${(longest.start / dur) * 100 + 1}%`, top: '2%' }}>
+          <span className="label-mono pointer-events-none absolute text-dead" style={{ left: `${(longest.start / dur) * 100 + 1}%`, top: '74%' }}>
             {S.flatline(Math.round(longest.duration))}
           </span>
         )}
