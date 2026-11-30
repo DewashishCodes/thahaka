@@ -23,3 +23,8 @@ describe('getHealth', () => {
     expect(getHealth({ STT_PROVIDER: 'whisperx' }).sttDefault).toBe('bodhan');
   });
 });
+
+import { getHealth as gh } from './health';
+describe('tts key', () => {
+  it('is on with only BODHAN_TTS_API_KEY', () => expect(gh({ BODHAN_TTS_API_KEY: 'x' }).tts).toBe(true));
+});

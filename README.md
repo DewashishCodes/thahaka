@@ -79,7 +79,9 @@ cp .env.example .env   # fill in what you have, then restart
 |---|---|---|
 | `PORT` | `3000` | Server port. Keep 3000 under Docker (compose maps 3000:3000) |
 | `STT_PROVIDER` | `bodhan` | Speech-to-text: `bodhan`, `sarvam` or `groq` |
-| `BODHAN_API_KEY` | — | Bodhan transcription, transliteration and debrief voice |
+| `BODHAN_API_KEY` | — | Bodhan transcription (`indic-transcribe`) |
+| `BODHAN_TTS_API_KEY` | `BODHAN_API_KEY` | Bodhan debrief voice (`indic-speak`). Bodhan keys are scoped to one model |
+| `BODHAN_TRANSLITERATE_API_KEY` | `BODHAN_API_KEY` | Bodhan Devanagari → Roman (`indic-transliterate`) |
 | `SARVAM_API_KEY` | — | Sarvam transcription (alternative; supported but untested) |
 | `GROQ_API_KEY` | — | Groq Whisper (fallback STT) and the LLM for joke splits and voice commands |
 | `LLM_MODEL` | `openai/gpt-oss-20b` | Groq chat model id |

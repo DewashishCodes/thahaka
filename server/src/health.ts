@@ -9,7 +9,7 @@ export function getHealth(env: NodeJS.ProcessEnv): Health {
   return {
     stt: { bodhan: has('BODHAN_API_KEY'), sarvam: has('SARVAM_API_KEY'), groq: has('GROQ_API_KEY') },
     llm: has('GROQ_API_KEY'),
-    tts: env.TTS_PROVIDER?.trim().toLowerCase() !== 'browser' && has('BODHAN_API_KEY'),
+    tts: env.TTS_PROVIDER?.trim().toLowerCase() !== 'browser' && (has('BODHAN_TTS_API_KEY') || has('BODHAN_API_KEY')),
     sttDefault: requested && STT_NAMES.includes(requested) ? requested : 'bodhan',
   };
 }
