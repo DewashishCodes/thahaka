@@ -16,7 +16,7 @@ import { RoomChip } from '../components/RoomCheck';
 import { SetInfoEditor } from '../components/SetInfoEditor';
 import { Transcript } from '../components/Transcript';
 import { VoiceCommands } from '../components/VoiceCommands';
-import { db } from '../db';
+import { db, type DemoMeta } from '../db';
 import { fetchHealth } from '../health';
 import { exportSetForDemo, loadSetAudio } from '../sets';
 import { useOnline } from '../useOnline';
@@ -153,7 +153,7 @@ export function SetPage() {
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <span className="label-mono text-muted">{new Date(set.createdAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</span>
           {Number.isFinite(set.roomBaselineDb) && <RoomChip baseline={set.roomBaselineDb} />}
-          {set.isDemo && demoMeta && <span className="rounded-md bg-ink/[0.06] px-2 py-0.5 text-xs font-medium">{demoMeta.label}</span>}
+          {set.isDemo && demoMeta && <span className="rounded-md bg-ink/[0.06] px-2 py-0.5 text-xs font-medium">{linkedLabel(demoMeta)}</span>}
           <SetInfoEditor key={`${set.venue}|${set.area}|${set.crowdSize}`} set={set} />
         </div>
       </header>
@@ -321,4 +321,19 @@ async function exportDemo(id: string) {
   a.download = `set-${new Date(data.set.createdAt).toISOString().slice(0, 10)}.thahaka.json`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+/** The demo credit, with its linked part (e.g. the performer's name) as a link. */
+function linkedLabel(m: DemoMeta) {
+  const at = m.labelLink ? m.label.indexOf(m.labelLink.text) : -1;
+  if (!m.labelLink || at < 0) return m.label;
+  return (
+    <>
+      {m.label.slice(0, at)}
+      <a href={m.labelLink.url} target="_blank" rel="noopener noreferrer" className="font-semibold underline underline-offset-2 hover:text-ink">
+        {m.labelLink.text}
+      </a>
+      {m.label.slice(at + m.labelLink.text.length)}
+    </>
+  );
 }

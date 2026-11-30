@@ -103,6 +103,8 @@ export interface DemoBundle {
   version: string;
   /** Shown on the demo card, e.g. "Sample data" or a performer credit. */
   label: string;
+  /** Part of the label shown as a link, e.g. the performer's name to their channel. */
+  labelLink?: { text: string; url: string };
   /** Path of the demo recording under client/public, e.g. /demo/demo-set.ogg. */
   audio?: string;
   /** Laugh analysis (frames + waveform peaks) so the demo draws a waveform. */
