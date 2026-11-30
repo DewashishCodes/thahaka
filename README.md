@@ -14,7 +14,9 @@ India's open-mic scene runs on hundreds of shows a week, with crowds of 5–40 p
 
 ## Features
 
-- **Voice setup.** Hold 🎤 and say *"Canvas Laugh Club, Bandra, around pandrah log, Hinglish set."* Thahaka says back *"Canvas, 15 log, Hinglish. Phone ko stage ki taraf rakho."* It understands digits, English, and Hindi number words 1–100 in Roman or Devanagari. Correct a field by voice ("crowd bees hai") or by tapping it.
+- **Your language.** English by default, with Hindi (Devanagari) and Hinglish one tap away in the header. Screens, spoken prompts, the debrief voice and speech recognition all follow it, and voice commands are understood in all three whichever is shown.
+- **The laugh heartbeat.** The report draws your set as a heartbeat: every laugh is a spike (taller = longer and louder), talking is a small wiggle, and a dead zone is a red flatline. Numbered pins sit on each joke's biggest laugh; tap one to hear it.
+- **Voice setup.** Hold 🎤 and say *"Canvas Laugh Club, Bandra, around fifteen people, Hinglish set"* (or *"…pandrah log…"*). Thahaka says back *"Canvas, 15 people, Hinglish. Point the phone at the stage."* It understands digits, English, and Hindi number words 1–100 in Roman or Devanagari. Correct a field by voice ("crowd bees hai") or by tapping it.
 - **Record built for noisy rooms.** A 10 s room check sets the noise baseline. Mic processing is turned off (it suppresses laughter). Banners warn "Phone door hai, paas rakho." and "Too loud, phone mic se door karo." Audio is saved in 5 s chunks, so a crash or refresh never loses a set. The set auto-stops after 90 s of silence, and the screen stays awake.
 - **Laugh detection in the browser.** Google's YAMNet (TF.js, bundled, works offline) finds laughter and applause, gated by dB above the room's baseline. Unsure laughs are drawn dotted, and you confirm them by voice.
 - **Hinglish transcript.** Chunks are cut at pauses and laugh starts (≤ 28 s). Mostly-laughter chunks are skipped, which saves credits. Transcripts are shown in Roman script, with an original-script toggle.

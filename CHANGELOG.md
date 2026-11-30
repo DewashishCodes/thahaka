@@ -2,6 +2,17 @@
 
 All notable changes, one section per phase. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [ui-heartbeat] — 2026-11-30
+
+### Added
+- Language switcher (English default, हिन्दी, Hinglish): screens, spoken prompts, debrief, TTS language and speech recognition follow it. Commands parse in all three, plus new English phrasings ("it should be …", "replay the debrief").
+- The laugh heartbeat graph on the report (`shared/heartbeat.ts`): spikes for laughs, red flatline for dead zones, joke pins, playhead.
+- Grin logo as app icon, favicon and header mark.
+- Separate Bodhan keys: `BODHAN_TTS_API_KEY`, `BODHAN_TRANSLITERATE_API_KEY`.
+
+### Changed
+- New look: ink on paper, IBM Plex Sans/Mono, turmeric highlights, tomato only for dead zones; bold outlined cards with springy animations.
+
 ## [phase-6] — 2026-11-30
 
 ### Added

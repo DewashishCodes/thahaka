@@ -17,6 +17,8 @@ All code is on `origin/main`. 221 unit tests pass and `npm run build` is green. 
 | **7 Ship (prep)** | `phase-7` ⚠ **local only** | Prep done; deploy/video/deck PDF are yours | Docker verified, `render.yaml` + `docs/DEPLOY.md`, final README with screenshots, `docs/DECK.md`, `docs/VIDEO_SCRIPT.md` (2:45), secrets scan clean |
 | **6 Robustness** | `phase-6` ⚠ **local only** | Non-stretch done; joke history skipped | Offline queue, retry untranscribed, noisy/small-crowd badges, crowd editor, PWA (offline shell + YAMNet), a11y (axe 0 violations), Lighthouse perf 95 |
 
+Since then: the **laugh heartbeat UI**, the Grin logo and an **English / हिन्दी / Hinglish** switcher (English default). See the last WALKTHROUGH section.
+
 Details, numbers and commit lists: [`WALKTHROUGH.md`](WALKTHROUGH.md).
 
 ### ⚠ The phase-5/6/7 tags didn't reach GitHub
@@ -95,7 +97,7 @@ Supported (`saaras:v4`, translit mode, keyterms) but **never called**. To try it
    ```
 5. **Phone test over HTTPS** on the live link (§3b and §3c).
 6. **Friend test:** fresh clone + `docker compose up --build` with no `.env`, ideally on another machine (§3d).
-7. **Record the video** from [`docs/VIDEO_SCRIPT.md`](VIDEO_SCRIPT.md) (≤ 2:45). Upload to YouTube as **Unlisted** and check it plays in incognito.
+7. **Record the video** from [`docs/VIDEO_SCRIPT.md`](VIDEO_SCRIPT.md) (≤ 2:45). The app is English by default now: either speak the English lines, or switch the header to Hinglish to use the script's Hinglish lines as written. Upload to YouTube as **Unlisted** and check it plays in incognito.
 8. **Make the deck PDF** from [`docs/DECK.md`](DECK.md): one `##` per slide, every key point as real text (selectable), ≤ 30 pages, ≤ 10 MB. Add the screenshots from `docs/screenshots/`. Keep or replace the "(est.)" numbers.
 9. (If time) replace the placeholder demo with a consented recording (§3f).
 10. **Final release:** update `CHANGELOG.md` with a `[1.0.0]` section, then:

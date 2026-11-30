@@ -406,6 +406,25 @@ faab010 feat(pwa): service worker caches the app shell and the yamnet model for 
 (+ docs(walkthrough): phase 6)
 ```
 
+## UI round: the laugh heartbeat and three languages  (Mon 30 Nov 2026, ~03:00 IST)
+
+Chosen by the owner from three design rounds (canvas: Round 3 "K · Laugh heartbeat"; logo 1 "Grin").
+
+### What's new
+- **Look:** ink on warm paper, IBM Plex Sans (bold, tight) and Plex Mono labels, turmeric yellow for highlights, tomato red only for dead zones. Cards have a 2 px ink outline and a hard shadow. Animations: the graph draws itself, pins pop in, laugh bars fill with a spring, strength stamps land, the mic pill shows a scrolling heartbeat while listening.
+- **Laugh heartbeat** on the report (`shared/heartbeat.ts` + `LaughHeartbeat.tsx`): laughs are spikes (height from duration and loudness), talking is a small wiggle, dead zones are a red flatline with "flatline · 89 s". Unsure laughs are dashed; rejected ones disappear. Numbered pins on each joke's biggest laugh pick the joke, play from just before it and scroll to its card; tapping elsewhere seeks; a red playhead follows the audio.
+- **Languages:** English is now the default for every screen and spoken line. The header switcher offers हिन्दी and Hinglish (the PRD strings, unchanged). The choice also sets speech recognition (en-IN / hi-IN), the browser voice and Bodhan's TTS language. Commands still parse in all three.
+- **Logo:** the Grin mark in the header, app icon, maskable icon and favicon.
+
+### Numbers
+- 240 unit tests (strings in three languages with a key-parity test, English command phrasings, heartbeat geometry).
+- Browser E2E: t14-voice 20/20 (pinned to Hinglish), t15-offline 7/7, plus an English run: setup confirmation "Canvas, 15 people, Hinglish. Point the phone at the stage.", "Rename joke 3 to Auto driver", "Merge 4 and 5" → "yes" → 4 jokes.
+- Real API calls: none.
+
+### Known limits
+- Hindi translations are mine; have a native speaker read them once.
+- The Lab and the recording screen keep their earlier layouts (recording stays dark on purpose).
+
 ## API calls made this session (Phases 5, 7 prep, 6)
 
 | Provider | Real calls | What |
