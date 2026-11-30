@@ -126,13 +126,18 @@ export function ScrollingWave({ history, className = '' }: { history: { current:
       const { ctx, width, height } = fit(el);
       ctx.clearRect(0, 0, width, height);
       const pts = history.current;
-      const step = 6;
-      const w = 4;
+      const step = 5;
+      const w = 3;
+      // Centre line and a "now" marker on the right edge, where new sound comes in.
+      ctx.fillStyle = 'rgba(247,245,240,0.08)';
+      ctx.fillRect(0, height / 2 - 0.5, width, 1);
+      ctx.fillStyle = 'rgba(255,77,58,0.9)';
+      ctx.fillRect(width - 1.5, height * 0.1, 1.5, height * 0.8);
       const n = Math.floor(width / step);
       const start = Math.max(0, pts.length - n);
       for (let i = start; i < pts.length; i++) {
         const p = pts[i]!;
-        const x = width - (pts.length - i) * step;
+        const x = width - 4 - (pts.length - i) * step;
         const age = (pts.length - i) / n;
         const h = Math.max(3, (0.06 + p.meter * 0.94) * height);
         if (p.laugh) {
