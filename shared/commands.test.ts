@@ -45,6 +45,21 @@ describe('parseCommand: Roman', () => {
   ])('%s', (text, cmd) => expect(one(text)).toEqual(cmd));
 });
 
+describe('parseCommand: English (the English help sheet)', () => {
+  it.each<[string, Command]>([
+    ['Rename joke 3 to Bangalore traffic', { intent: 'rename', joke: 3, title: 'Bangalore traffic' }],
+    ['Merge 5 and 6', { intent: 'merge', a: 5, b: 6 }],
+    ['Tag joke 7 as rewrite', { intent: 'tag', joke: 7, tag: 'rewrite' }],
+    ['Note for joke 2: cut the second line', { intent: 'note', joke: 2, note: 'cut the second line' }],
+    ['The laugh in joke 4 was fake', { intent: 'confirmLaugh', joke: 4, real: false }],
+    ['It should be chai-wala', { intent: 'fixWord', word: 'chai-wala' }],
+    ['the word is Bandra', { intent: 'fixWord', word: 'Bandra' }],
+    ['Replay the debrief', { intent: 'replay' }],
+    ['Play the debrief', { intent: 'replay' }],
+    ['Delete joke 9', { intent: 'delete', joke: 9 }],
+  ])('%s', (text, cmd) => expect(one(text)).toEqual(cmd));
+});
+
 describe('parseCommand: Devanagari', () => {
   it.each<[string, Command]>([
     ['जोक 3 का नाम ऑटो वाला रखो', { intent: 'rename', joke: 3, title: 'ऑटो वाला' }],
@@ -77,7 +92,7 @@ describe('parseYesNo', () => {
 
 describe('describeCommand', () => {
   it('labels commands and flags destructive ones', () => {
-    expect(describeCommand({ intent: 'merge', a: 5, b: 6 })).toBe('Joke 5 aur 6 merge');
+    expect(describeCommand({ intent: 'merge', a: 5, b: 6 })).toBe('Merge jokes 5 and 6');
     expect(isDestructive({ intent: 'delete', joke: 9 })).toBe(true);
     expect(isDestructive({ intent: 'tag', joke: 9, tag: 'keep' })).toBe(false);
   });

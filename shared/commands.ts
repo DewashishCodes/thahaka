@@ -5,6 +5,7 @@
 
 import { COMMANDS } from './config';
 import { asciiDigits, ordinalToNumber, wordToNumber } from './numbers';
+import { S } from './strings';
 import type { JokeTag } from './types';
 
 export type Command =
@@ -145,6 +146,7 @@ const RULES: Rule[] = [
   { re: new RegExp(`^(?:the )?laugh (?:in|on|for|of|after) ${J} (?:tha |is |hai )?(real|fake)$`), make: (m) => ({ intent: 'confirmLaugh', joke: +m[1]!, real: m[2] === 'real' }) },
   // replay
   { re: /^(?:debrief )?dobara (?:debrief )?sunao$/, make: () => ({ intent: 'replay' }) },
+  { re: /^(?:sunao|replay)(?: the)? debrief(?: dobara)?$/, make: () => ({ intent: 'replay' }) },
   { re: /^(?:debrief (?:sunao|replay|dobara)|replay(?: (?:the )?debrief)?|debrief)$/, make: () => ({ intent: 'replay' }) },
   // delete
   { re: new RegExp(`^${J} (?:ko )?hatao(?: karo)?$`), make: (m) => ({ intent: 'delete', joke: +m[1]! }) },
@@ -153,6 +155,9 @@ const RULES: Rule[] = [
   { re: /^galat (?:hai |tha )?(?:sahi )?(?:word )?(.+?)(?: bola(?: tha| hai)?| hai)?$/, make: (_m, raw) => ({ intent: 'fixWord', word: raw(1) }) },
   { re: /^sahi (?:word )?(?:hai |is |to |tha )?(.+?)(?: hai)?$/, make: (_m, raw) => ({ intent: 'fixWord', word: raw(1) }) },
   { re: /^(.+?) bola(?: tha| hai)?$/, make: (_m, raw) => ({ intent: 'fixWord', word: raw(1) }) },
+  { re: /^(?:it|that|this)(?: word)? (?:should be|is|was) (.+)$/, make: (_m, raw) => ({ intent: 'fixWord', word: raw(1) }) },
+  { re: /^(?:the )?(?:right |correct )?word is (.+)$/, make: (_m, raw) => ({ intent: 'fixWord', word: raw(1) }) },
+  { re: /^(?:change|fix|sahi) (?:it|that|this)(?: word)? (?:to|into) (.+)$/, make: (_m, raw) => ({ intent: 'fixWord', word: raw(1) }) },
 ];
 
 /**
@@ -219,25 +224,26 @@ export function parseYesNo(text: string): boolean | null {
   return null;
 }
 
-/** Short Hinglish label for a command: used on toasts and the two-option buttons. */
+/** Short label for a command in the current language: used on toasts and the two-option buttons. */
 export function describeCommand(c: Command): string {
+  const d = S.describe;
   switch (c.intent) {
     case 'rename':
-      return `Joke ${c.joke} ka naam: ${c.title}`;
+      return d.rename(c.joke, c.title);
     case 'merge':
-      return `Joke ${c.a} aur ${c.b} merge`;
+      return d.merge(c.a, c.b);
     case 'tag':
-      return `Joke ${c.joke}: #${c.tag}`;
+      return d.tag(c.joke, c.tag);
     case 'note':
-      return `Joke ${c.joke} note: ${c.note}`;
+      return d.note(c.joke, c.note);
     case 'confirmLaugh':
-      return `Joke ${c.joke} ka laugh ${c.real ? 'real' : 'fake'}`;
+      return d.confirmLaugh(c.joke, c.real);
     case 'fixWord':
-      return `Sahi word: ${c.word}`;
+      return d.fixWord(c.word);
     case 'replay':
-      return 'Debrief dobara';
+      return d.replay();
     case 'delete':
-      return `Joke ${c.joke} delete`;
+      return d.delete(c.joke);
   }
 }
 
