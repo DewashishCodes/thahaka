@@ -128,15 +128,10 @@ describe('summarize on the demo bundle', () => {
   });
 
   it('best joke, laughs per minute and dead zones', () => {
-    expect(s.best).toMatchObject({ index: 3, title: 'Mummy ko lagta hai' });
-    expect(s.laughsPerMinute).toBeCloseTo((5 / 330) * 60, 1); // the uncertain laugh doesn't count
-    // Gaps over 45 s: 71.8-118.2, 125.4-205 (the long aunty setup) and 206.6-296.
-    expect(s.deadZones.map((z) => [z.start, z.end])).toEqual([
-      [71.8, 118.2],
-      [125.4, 205],
-      [206.6, 296],
-    ]);
-    expect(s.deadZones[1]!.setupText).toContain('Rishte wali aunty');
+    expect(s.best).toMatchObject({ index: 4, title: 'Ek minute, game achha?' });
+    expect(s.laughsPerMinute).toBeCloseTo((9 / demo.set.durationSec) * 60, 1);
+    // Crowd work: a laugh every few seconds, so no 45 s gap.
+    expect(s.deadZones).toEqual([]);
     expect(s.lowConfidence).toBe(false);
   });
 });
