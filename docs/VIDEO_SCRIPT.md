@@ -2,7 +2,7 @@
 
 Upload to YouTube as **Unlisted**, then check that it plays in an incognito window. Record the phone screen (Android: Quick Settings → Screen record, **with audio**) and use the laptop for the terminal shot. Keep the phone volume up so the spoken debrief is heard on the recording.
 
-**Before recording:** open the live link (or `localhost:3000`) one minute early (Render's free plan sleeps). Clear old sets. Have a short consented set ready to perform, or play your own recorded set from a laptop speaker near the phone, with a friend or two laughing.
+**Before recording:** open the live link (https://thahaka.dewashish-lambore.workers.dev) or `localhost:3000`. Clear old sets. Have a short consented set ready to perform, or play your own recorded set from a laptop speaker near the phone, with a friend or two laughing.
 
 | # | Time | Shot | Say / do | On screen |
 |---|---|---|---|---|
