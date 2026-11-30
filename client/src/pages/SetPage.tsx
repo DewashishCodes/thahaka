@@ -6,6 +6,7 @@ import { summarize } from '@thahaka/shared/metrics';
 import { S } from '@thahaka/shared/strings';
 import type { Health } from '@thahaka/shared/types';
 import { initialSteps, retranscribe, runPipeline, type PipelineSteps } from '../analysis/pipeline';
+import { PLAYBACK } from '@thahaka/shared/config';
 import { fixDuration } from '../audio/fixDuration';
 import { SetWaveform } from '../components/SetWaveform';
 import { LiveWaveform } from '../components/Waveforms';
@@ -48,11 +49,13 @@ export function SetPage() {
   useEffect(() => {
     let url: string | null = null;
     let cancelled = false;
-    void loadSetAudio(id).then((blob) => {
-      if (cancelled) return;
-      if (blob) setAudioUrl((url = URL.createObjectURL(blob)));
-      else if (id === 'demo' && demoMeta?.audio) setAudioUrl(demoMeta.audio);
-    });
+    void loadSetAudio(id)
+      // The demo plays from a blob too: hosts that ignore Range requests (Cloudflare assets) leave a URL unseekable.
+      .then((blob) => blob ?? (id === 'demo' && demoMeta?.audio ? fetch(demoMeta.audio).then((r) => (r.ok ? r.blob() : null)) : null))
+      .then((blob) => {
+        if (!cancelled && blob) setAudioUrl((url = URL.createObjectURL(blob)));
+      })
+      .catch(() => {});
     return () => {
       cancelled = true;
       if (url) URL.revokeObjectURL(url);
@@ -138,7 +141,8 @@ export function SetPage() {
     const j = jokes?.find((x) => x.index === index);
     if (!j) return;
     setTappedJoke(index);
-    canSeek?.(Math.max(0, (laughs?.find((l) => l.id === j.laughIds[0])?.start ?? j.end) - 6));
+    const firstLaugh = laughs?.find((l) => l.id === j.laughIds[0])?.start ?? j.end;
+    canSeek?.(Math.max(0, j.start, firstLaugh - PLAYBACK.leadInSec));
     document.querySelector(`[data-joke="${index}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   };
 
