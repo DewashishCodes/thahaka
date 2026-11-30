@@ -4,6 +4,8 @@ services:
   - type: web
     name: thahaka
     runtime: docker
+    # The hackathon needs the live link up until 2 Dec. "free" sleeps after 15 min idle (first visit then takes
+    # ~1 min). For no sleep, use "starter" (paid, billed by the second; delete the service after 2 Dec).
     plan: free
     dockerfilePath: ./Dockerfile
     dockerContext: .

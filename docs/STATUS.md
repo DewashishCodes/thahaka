@@ -137,7 +137,7 @@ Browser E2E checks: [`scripts/e2e/README.md`](../scripts/e2e/README.md) (`t14-vo
 ### Still needs a human (in order)
 1. **Push the tags** (§1 above: phase-5/6/7 exist only in the cloud container).
 2. **Real Chrome mic test** of voice setup + the 10 commands (headless Chrome can't do speech). Target ≥ 8/10.
-3. **Make the repo public** → **deploy to Render** (`docs/DEPLOY.md`, add `BODHAN_TTS_API_KEY` too) → **phone test over HTTPS**.
+3. **Make the repo public** → **deploy to Render** (`docs/DEPLOY.md`, add `BODHAN_TTS_API_KEY` too) → **phone test over HTTPS**. The live link must stay up **until 2 Dec**: use the Starter plan (no sleep) or an uptime monitor on `/api/health`, and check Bodhan credits daily (`docs/DEPLOY.md` → "Keeping it up until 2 Dec").
 4. **Friend test:** fresh clone + `docker compose up --build` on another machine.
 5. **Video** (`docs/VIDEO_SCRIPT.md`; say English lines or switch the app to Hinglish) and **deck PDF** (`docs/DECK.md`).
 6. Optional but strong: replace the "Sample data" demo with a consented real set (`npm run build:demo`).
