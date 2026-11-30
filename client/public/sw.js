@@ -2,7 +2,7 @@
 // - Install: precache the app shell, the demo set and the YAMNet model + class map.
 // - /assets/* (hashed) and /models/*: cache first. Pages: network first, falling back to the cached shell.
 // - /api/*: never cached (provider calls need the network; the app queues sets offline instead).
-const VERSION = 'thahaka-v1';
+const VERSION = 'thahaka-v2';
 const SHELL = ['/', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon.svg', '/demo/demo-set.json'];
 const MODEL = '/models/yamnet/';
 
