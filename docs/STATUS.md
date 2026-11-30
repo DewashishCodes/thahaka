@@ -116,3 +116,10 @@ npm test                       # 221 unit tests, no network
 docker compose up --build      # same app on :3000, no keys needed
 ```
 Browser E2E checks: [`scripts/e2e/README.md`](../scripts/e2e/README.md) (`t14-voice`, `t15-offline` are new).
+
+## Update: Bodhan keys (Mon 30 Nov, ~03:15 IST)
+
+- **TTS works** with `BODHAN_TTS_API_KEY`: 1 real call, 200, 24 kHz mono WAV. The debrief will use Bodhan's voice wherever this key is set.
+- **Transliteration is unverified:** with `BODHAN_TRANSLITERATE_API_KEY`, `POST https://api.bodhan.ai/transliterate` (exactly as the docs show) and `/v1/transliterate` both return **404 Not Found**. It looks like a Bodhan-side routing problem, not the key. Transcripts then stay in Devanagari (with the Original/Roman toggle hidden). Worth a message to Bodhan support; nothing to change in the app.
+- Bodhan calls this session: 5 in total (2 × 403 old key, 1 × 200 TTS, 2 × 404 transliterate).
+- App screens: `docs/screens/`.
