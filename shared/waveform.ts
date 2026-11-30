@@ -44,10 +44,13 @@ export function buildWaveform(
   const speech = opts.speech?.length ? opts.speech : null;
 
   const real = opts.peaks?.length && opts.peaksPerSec ? opts.peaks : null;
+  // Scale between the recording's quiet floor and its loud ceiling, so compressed audio still shows its shape.
   let ref = 1;
+  let floor = 0;
   if (real) {
     const sorted = [...real].sort((a, b) => a - b);
     ref = sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * W.normPercentile))] || 1;
+    floor = Math.min(sorted[Math.floor(sorted.length * W.floorPercentile)] ?? 0, ref * 0.9);
   }
 
   const bars: WaveBar[] = [];
@@ -64,7 +67,7 @@ export function buildWaveform(
       const b = Math.max(a + 1, Math.floor((t0 + slice) * opts.peaksPerSec!));
       let m = 0;
       for (let k = a; k < Math.min(b, real.length); k++) m = Math.max(m, real[k]!);
-      amp = Math.min(1, m / ref);
+      amp = Math.min(1, Math.max(0, (m - floor) / (ref - floor)) ** 1.4);
     } else if (hit || maybe) {
       const l = (hit ?? maybe)!;
       const p = Math.max(0, Math.min(1, (t - l.start) / Math.max(l.end - l.start, 0.2)));

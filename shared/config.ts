@@ -116,6 +116,8 @@ export const WAVEFORM = {
   minAmp: 0.05,
   /** Real peaks are scaled so this percentile of the set reaches full height (one spike shouldn't flatten the rest). */
   normPercentile: 0.98,
+  /** ...and this percentile sits at the bottom, so heavily compressed audio doesn't draw as a solid wall. */
+  floorPercentile: 0.1,
 } as const;
 
 /** §6 Step 6: spoken debrief */
