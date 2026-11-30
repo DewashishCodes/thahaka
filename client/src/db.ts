@@ -6,6 +6,7 @@ export interface DemoMeta {
   key: 'demo';
   version: string;
   label: string;
+  labelLink?: DemoBundle['labelLink'];
   /** URL of the demo recording, if the bundle has one. */
   audio?: string;
 }
@@ -53,6 +54,6 @@ export async function seedDemo(): Promise<void> {
     await db.segments.bulkPut(bundle.segments);
     await db.jokes.bulkPut(bundle.jokes);
     if (bundle.analysis) await db.analyses.put({ ...bundle.analysis, setId: id });
-    await db.meta.put({ key: 'demo', version: bundle.version, label: bundle.label, audio: bundle.audio });
+    await db.meta.put({ key: 'demo', version: bundle.version, label: bundle.label, labelLink: bundle.labelLink, audio: bundle.audio });
   });
 }

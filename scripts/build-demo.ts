@@ -28,6 +28,11 @@ const fail = (msg: string): never => {
 
 const credit = arg('credit')?.trim();
 if (!credit) fail('--credit is required, e.g. --credit "Demo performer: Asha, used with permission" (PRD §13: consent first).');
+// Optional: show part of the credit as a link, e.g. --link-text "Asha" --link-url "https://...".
+const linkText = arg('link-text')?.trim();
+const linkUrl = arg('link-url')?.trim();
+if (linkText && !credit!.includes(linkText)) fail('--link-text must appear in --credit.');
+if (linkUrl && !/^https:\/\//.test(linkUrl)) fail('--link-url must start with https://.');
 const inDir = path.resolve(root, arg('in') ?? 'demo-src');
 const outDir = path.resolve(root, arg('out') ?? 'client/public/demo');
 
@@ -60,6 +65,7 @@ const laughId = new Map(data.laughs.map((l, i) => [l.id, `demo-l${i + 1}`]));
 const r3 = (x: number) => Math.round(x * 1000) / 1000;
 const bundle: Omit<DemoBundle, 'version'> = {
   label: credit!,
+  ...(linkText && linkUrl ? { labelLink: { text: linkText, url: linkUrl } } : {}),
   audio: '/demo/demo-set.ogg',
   set: { ...data.set, id: 'demo', isDemo: true, status: 'ready' },
   laughs: data.laughs.map((l) => ({ ...l, id: laughId.get(l.id)!, setId: 'demo' })),
