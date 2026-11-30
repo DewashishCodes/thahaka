@@ -3,39 +3,74 @@ import type { JokeScore, SetSummary } from '@thahaka/shared/metrics';
 import { mmss, S } from '@thahaka/shared/strings';
 import type { Joke, Laugh, Strength } from '@thahaka/shared/types';
 import type { PipelineSteps, StepKey } from '../analysis/pipeline';
+import { LiveWaveform } from './Waveforms';
 
 const stepLabel = (k: StepKey) => ({ laughs: S.stepLaughs, transcribe: S.stepTranscribe, jokes: S.stepJokes })[k];
 const STEPS: StepKey[] = ['laughs', 'transcribe', 'jokes'];
 
-/** PRD Step 5 progress: each step ticks independently. */
+/** PRD Step 5 progress: a live waveform keeps moving while each step ticks independently. */
 export function PipelineProgress({ steps, finished }: { steps: PipelineSteps; finished: boolean }) {
+  const doneCount = STEPS.filter((k) => ['done', 'skipped', 'failed'].includes(steps[k].state)).length;
+  const overall = finished ? 1 : (doneCount + (STEPS.map((k) => steps[k]).find((x) => x.state === 'running')?.progress ?? 0)) / STEPS.length;
   return (
-    <ol aria-live="polite" aria-label="Analysis progress" className="chunky flex flex-col gap-3 rounded-2xl bg-card p-4">
-      {STEPS.map((k) => {
-        const s = steps[k];
-        const icon = { waiting: '○', running: '◌', done: '✓', skipped: '–', failed: '✗' }[s.state];
-        const color = { waiting: 'text-muted', running: 'text-ink', done: 'text-ok', skipped: 'text-muted', failed: 'text-dead' }[s.state];
-        return (
-          <li key={k} className="flex flex-col gap-1.5">
-            <span className={`flex items-center gap-2 font-medium ${s.state === 'waiting' ? 'text-muted' : ''}`}>
-              <span className={`w-5 text-center font-bold ${color} ${s.state === 'running' ? 'animate-pulse' : ''}`}>{icon}</span>
-              {stepLabel(k)}
-              {s.state === 'running' && s.progress !== undefined && <span className="label-mono text-muted">{Math.round(s.progress * 100)}%</span>}
-              {s.note && <span className="text-sm text-muted">({s.note})</span>}
-            </span>
-            {s.state === 'running' && s.progress !== undefined && (
-              <div className="ml-7 h-1.5 overflow-hidden rounded-full bg-ink/[0.07]">
-                <div className="h-full bg-haldi transition-[width]" style={{ width: `${s.progress * 100}%` }} />
-              </div>
-            )}
-          </li>
-        );
-      })}
-      <li className={`flex items-center gap-2 font-medium ${finished ? '' : 'text-muted'}`}>
-        <span className={`w-5 text-center font-bold ${finished ? 'text-ok' : 'text-muted'}`}>{finished ? '✓' : '○'}</span>
-        {S.stepDone}
-      </li>
-    </ol>
+    <section aria-live="polite" aria-label="Analysis progress" className="chunky hb-rise overflow-hidden rounded-2xl bg-card">
+      {!finished && (
+        <div className="h-16 bg-ink/[0.03] px-4 py-3 text-ink/80">
+          <LiveWaveform active speaking bars={48} />
+        </div>
+      )}
+      <div className="h-1 bg-ink/[0.06]">
+        <div className="h-full bg-haldi transition-[width] duration-500" style={{ width: `${overall * 100}%` }} />
+      </div>
+      <ol className="flex flex-col gap-3 p-4">
+        {STEPS.map((k) => {
+          const s = steps[k];
+          return (
+            <li key={k} className="flex flex-col gap-1.5">
+              <span className={`flex items-center gap-3 font-medium ${s.state === 'waiting' ? 'text-muted' : ''}`}>
+                <StepIcon state={s.state} />
+                {stepLabel(k)}
+                {s.state === 'running' && s.progress !== undefined && <span className="text-xs text-muted tabular-nums">{Math.round(s.progress * 100)}%</span>}
+                {s.note && <span className="text-sm text-muted">({s.note})</span>}
+              </span>
+              {s.state === 'running' && s.progress !== undefined && (
+                <div className="ml-8 h-1.5 overflow-hidden rounded-full bg-ink/[0.07]">
+                  <div className="h-full rounded-full bg-ink transition-[width] duration-300" style={{ width: `${s.progress * 100}%` }} />
+                </div>
+              )}
+            </li>
+          );
+        })}
+        <li className={`flex items-center gap-3 font-medium ${finished ? '' : 'text-muted'}`}>
+          <StepIcon state={finished ? 'done' : 'waiting'} />
+          {S.stepDone}
+        </li>
+      </ol>
+    </section>
+  );
+}
+
+function StepIcon({ state }: { state: PipelineSteps[StepKey]['state'] }) {
+  if (state === 'running') return <span className="h-5 w-5 animate-spin rounded-full border-2 border-ink/15 border-t-ink" aria-hidden="true" />;
+  const map = { waiting: ['○', 'text-muted'], done: ['✓', 'bg-ok text-white'], skipped: ['–', 'bg-ink/10 text-muted'], failed: ['✗', 'bg-dead text-white'] } as const;
+  const [icon, tone] = map[state];
+  return (
+    <span className={`hb-pin-static flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-bold ${tone}`} aria-hidden="true">
+      {icon}
+    </span>
+  );
+}
+
+/** Placeholder blocks shaped like the report, shown while the analysis runs. */
+export function ReportSkeleton() {
+  return (
+    <div aria-hidden="true" className="flex flex-col gap-4">
+      <div className="skeleton h-24" />
+      <div className="skeleton h-12 w-1/2" />
+      <div className="skeleton h-40" />
+      <div className="skeleton h-28" />
+      <div className="skeleton h-28" />
+    </div>
   );
 }
 
@@ -137,7 +172,7 @@ export function JokeCard({
   return (
     <article
       data-joke={joke.index}
-      className={`rounded-2xl border bg-card p-4 transition-[border-color,box-shadow] ${
+      className={`lift rounded-2xl border bg-card p-4 ${
         selected ? 'border-ink/60 shadow-[0_8px_24px_-16px_rgb(20_20_20/0.35)]' : 'border-line'
       } ${onPlay ? 'cursor-pointer' : ''}`}
       onClick={onPlay}

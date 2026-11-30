@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { baselineDb, countClipped, isNoisyRoom, LevelTracker, median, rmsDb, type LevelStatus } from './audio';
+import { baselineDb, countClipped, isNoisyRoom, LevelTracker, median, rmsDb, type LevelStatus, LiveLaughCounter } from './audio';
 import { RECORDER } from './config';
 
 /** Feeds 100 ms frames from fromT to toT (inclusive) at a constant level; returns the last status. */
@@ -83,5 +83,34 @@ describe('LevelTracker', () => {
     const loud = feed(tr, 2.1, 5, 0).meter;
     expect(loud).toBeGreaterThan(0.95);
     expect(loud).toBeLessThanOrEqual(1);
+  });
+});
+
+describe('LiveLaughCounter', () => {
+  const run = (c: LiveLaughCounter, from: number, to: number, meter: number) => {
+    let hits = 0;
+    for (let t = from; t < to; t += 0.1) if (c.push(Math.round(t * 10) / 10, meter)) hits++;
+    return hits;
+  };
+  it('counts a sustained loud stretch once', () => {
+    const c = new LiveLaughCounter();
+    expect(run(c, 0, 3, 0.9)).toBe(1);
+    expect(c.count).toBe(1);
+  });
+  it('ignores blips shorter than the minimum', () => {
+    const c = new LiveLaughCounter();
+    run(c, 0, 0.3, 0.9);
+    run(c, 0.3, 2, 0.1);
+    expect(c.count).toBe(0);
+  });
+  it('needs a quiet gap between moments', () => {
+    const c = new LiveLaughCounter();
+    run(c, 0, 1, 0.9);
+    run(c, 1, 1.4, 0.1); // too short a gap
+    run(c, 1.4, 2.4, 0.9);
+    expect(c.count).toBe(1);
+    run(c, 2.4, 4, 0.1);
+    run(c, 4, 5, 0.9);
+    expect(c.count).toBe(2);
   });
 });

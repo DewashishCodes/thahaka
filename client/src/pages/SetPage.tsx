@@ -7,8 +7,10 @@ import { S } from '@thahaka/shared/strings';
 import type { Health } from '@thahaka/shared/types';
 import { initialSteps, retranscribe, runPipeline, type PipelineSteps } from '../analysis/pipeline';
 import { fixDuration } from '../audio/fixDuration';
-import { LaughHeartbeat } from '../components/LaughHeartbeat';
-import { JokeCard, PipelineProgress, SummaryBar } from '../components/Report';
+import { SetWaveform } from '../components/SetWaveform';
+import { LiveWaveform } from '../components/Waveforms';
+import { JokeCard, PipelineProgress, ReportSkeleton, SummaryBar } from '../components/Report';
+import { Reveal } from '../components/Reveal';
 import { RoomChip } from '../components/RoomCheck';
 import { SetInfoEditor } from '../components/SetInfoEditor';
 import { Transcript } from '../components/Transcript';
@@ -160,6 +162,7 @@ export function SetPage() {
       )}
 
       {(running || steps) && steps && <PipelineProgress steps={steps} finished={!running} />}
+      {running && <ReportSkeleton />}
 
       {set.status === 'error' && !running && (
         <div role="alert" className="chunky rounded-2xl bg-card p-4 text-sm">
@@ -172,35 +175,51 @@ export function SetPage() {
         </div>
       )}
 
-      {!running && summary && <SummaryBar summary={summary} crowdSize={set.crowdSize} />}
+      {!running && summary && (
+        <Reveal>
+          <SummaryBar summary={summary} crowdSize={set.crowdSize} />
+        </Reveal>
+      )}
 
       {!running && summary && (
+        <Reveal delay={80}>
         <section aria-label={S.debrief} className="flex flex-col gap-2">
           <button
             type="button"
             onClick={speaking ? () => (stopSpeaking(), setSpeaking(false)) : sayDebrief}
-            className="flex min-h-12 items-center gap-3 self-start rounded-full bg-ink px-5 text-left font-semibold text-paper transition-transform active:scale-[0.98]"
+            className="lift flex min-h-12 items-center gap-3 self-start rounded-full bg-ink px-5 text-left font-semibold text-paper"
           >
             <span>{speaking ? S.stopSpeaking : S.replay}</span>
+            {speaking && (
+              <span className="flex h-5 w-10 text-haldi" aria-hidden="true">
+                <LiveWaveform active speaking bars={6} />
+              </span>
+            )}
             {voice && voice !== 'none' && <span className="text-xs font-normal text-paper/70">{voice === 'bodhan' ? S.bodhanVoiceNote : S.browserVoiceNote}</span>}
           </button>
           <p aria-live="polite" className="px-1 text-sm text-ink/80">
             {debriefText}
           </p>
         </section>
+        </Reveal>
       )}
 
       {!running && laughs && jokes && summary && (
-        <LaughHeartbeat
+        <Reveal>
+        <SetWaveform
           durationSec={analysis?.durationSec ?? set.durationSec}
           laughs={laughs}
           jokes={jokes}
           deadZones={summary.deadZones}
+          speech={segments}
+          peaks={analysis?.peaks}
+          peaksPerSec={analysis?.peaksPerSec}
           currentTime={audioUrl ? time : undefined}
           selected={currentJoke}
           onPick={pickJoke}
           onSeek={canSeek}
         />
+        </Reveal>
       )}
       {audioUrl && (
         <audio
@@ -218,6 +237,7 @@ export function SetPage() {
           <h2 className="text-sm font-bold">{S.jokes}</h2>
           {jokes.length === 0 && <p className="text-muted">{S.noJokes}</p>}
           {jokes.map((j, i) => (
+            <Reveal key={j.id} delay={Math.min(i, 4) * 60}>
             <JokeCard
               key={j.id}
               joke={j}
@@ -228,6 +248,7 @@ export function SetPage() {
               selected={currentJoke === j.index}
               onPlay={() => pickJoke(j.index)}
             />
+            </Reveal>
           ))}
         </section>
       )}

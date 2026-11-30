@@ -30,6 +30,16 @@ export const RECORDER = {
   /** Live meter: dB above baseline that fills the bar, and EMA smoothing (0..1, higher = snappier). */
   meterRangeDb: 30,
   meterSmoothing: 0.3,
+  /** Live laugh moments on the record screen (energy only, rough): meter at least this high for liveLaughMinSec. */
+  liveLaughMeter: 0.55,
+  liveLaughMinSec: 0.5,
+  /** Quiet gap needed before the next live laugh moment counts. */
+  liveLaughGapSec: 1,
+  /** Seconds of history in the record screen's scrolling waveform. */
+  liveWaveSec: 12,
+  /** Laugh meter zones (0..1): chuckle, laugh (same as liveLaughMeter), big. Below the first is quiet. */
+  meterZones: [0.3, 0.55, 0.8] as readonly number[],
+  meterSegments: 24,
   /** Floor for dBFS of digital silence. */
   silenceFloorDb: -100,
 } as const;
@@ -97,19 +107,15 @@ export const METRICS = {
   lowConfidenceMinLaughs: 3,
 } as const;
 
-/** Report "laugh heartbeat" line (UI round 3). Units are the SVG viewBox. */
-export const HEARTBEAT = {
-  width: 1000,
-  height: 120,
-  baseline: 108,
-  /** Peak height: base + per second of laughter + per dB above the room (clamped), capped at maxAmp. */
-  baseAmp: 22,
-  ampPerSec: 11,
-  ampPerDb: 1.6,
-  maxAmp: 98,
-  /** Idle wiggle so speech-without-laughs still looks alive (a flat line is a dead zone). */
-  wiggleStepSec: 3,
-  wiggleAmp: 4,
+/** Report waveform: the set as an audio waveform, one bar per slice of time. */
+export const WAVEFORM = {
+  reportBars: 80,
+  cardBars: 64,
+  /** A laugh this long (or louder than peakDbClamp) draws at full height. */
+  fullLaughSec: 4,
+  minAmp: 0.05,
+  /** Real peaks are scaled so this percentile of the set reaches full height (one spike shouldn't flatten the rest). */
+  normPercentile: 0.98,
 } as const;
 
 /** §6 Step 6: spoken debrief */

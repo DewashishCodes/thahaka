@@ -3,6 +3,7 @@ import { S } from '@thahaka/shared/strings';
 
 // Minimal Web Speech API types (not in TypeScript's DOM lib).
 interface RecognitionResultEvent {
+  resultIndex: number;
   results: ArrayLike<ArrayLike<{ transcript: string; confidence: number }> & { isFinal: boolean }>;
 }
 interface Recognition {
@@ -13,6 +14,8 @@ interface Recognition {
   onresult: ((e: RecognitionResultEvent) => void) | null;
   onerror: ((e: { error: string }) => void) | null;
   onend: (() => void) | null;
+  onspeechstart: (() => void) | null;
+  onspeechend: (() => void) | null;
   start(): void;
   stop(): void;
   abort(): void;
@@ -30,14 +33,17 @@ export const speechSupported = () => typeof window !== 'undefined' && !!recognit
 export type SpeechError = 'not-allowed' | 'no-speech' | 'network' | 'other';
 
 /**
- * Hold-to-talk speech recognition (in the app language: en-IN or hi-IN; final results only). Call `start()` on press and `stop()` on release;
- * `onText` gets the final transcript once the engine finishes.
+ * Speech recognition in the app language (en-IN or hi-IN). Tap to talk (it stops by itself when you pause) or hold
+ * and release. `interim` shows the words as they are recognised; `onText` gets the final transcript.
  */
 export function useSpeech(onText: (text: string) => void, lang: string = S.speechLang) {
   const [listening, setListening] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
+  const [interim, setInterim] = useState('');
   const [error, setError] = useState<SpeechError | null>(null);
   const rec = useRef<Recognition | null>(null);
-  const heard = useRef('');
+  const finalText = useRef('');
+  const latest = useRef('');
   const cb = useRef(onText);
   cb.current = onText;
 
@@ -48,25 +54,45 @@ export function useSpeech(onText: (text: string) => void, lang: string = S.speec
     if (!Ctor || rec.current) return;
     const r = new Ctor();
     r.lang = lang;
-    r.interimResults = false;
-    r.continuous = true; // keep listening while the button is held
+    r.interimResults = true;
+    r.continuous = false; // ends by itself after a pause, so a tap is enough
     r.maxAlternatives = 1;
-    heard.current = '';
+    finalText.current = '';
+    latest.current = '';
+    setInterim('');
     setError(null);
     r.onresult = (e) => {
-      const parts: string[] = [];
-      for (let i = 0; i < e.results.length; i++) if (e.results[i]!.isFinal) parts.push(e.results[i]![0]!.transcript);
-      heard.current = parts.join(' ').trim();
+      let fin = '';
+      let tmp = '';
+      for (let i = 0; i < e.results.length; i++) {
+        const res = e.results[i]!;
+        if (res.isFinal) fin += res[0]!.transcript;
+        else tmp += res[0]!.transcript;
+      }
+      finalText.current = fin.trim();
+      latest.current = (fin + ' ' + tmp).trim();
+      setInterim(latest.current);
     };
+    r.onspeechstart = () => setSpeaking(true);
+    r.onspeechend = () => setSpeaking(false);
     r.onerror = (e) => {
       const kind: SpeechError =
-        e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'not-allowed' : e.error === 'no-speech' ? 'no-speech' : e.error === 'network' ? 'network' : 'other';
+        e.error === 'not-allowed' || e.error === 'service-not-allowed'
+          ? 'not-allowed'
+          : e.error === 'no-speech'
+            ? 'no-speech'
+            : e.error === 'network'
+              ? 'network'
+              : 'other';
       if (e.error !== 'aborted') setError(kind);
     };
     r.onend = () => {
       rec.current = null;
       setListening(false);
-      if (heard.current) cb.current(heard.current);
+      setSpeaking(false);
+      // Released before Chrome marked the words final: use what it heard so far.
+      const text = finalText.current || latest.current;
+      if (text) cb.current(text);
     };
     rec.current = r;
     try {
@@ -80,5 +106,5 @@ export function useSpeech(onText: (text: string) => void, lang: string = S.speec
 
   const stop = useCallback(() => rec.current?.stop(), []);
 
-  return { supported: speechSupported(), listening, error, start, stop };
+  return { supported: speechSupported(), listening, speaking, interim, error, start, stop };
 }
