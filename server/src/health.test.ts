@@ -24,7 +24,6 @@ describe('getHealth', () => {
   });
 });
 
-import { getHealth as gh } from './health';
 describe('tts key', () => {
-  it('is on with only BODHAN_TTS_API_KEY', () => expect(gh({ BODHAN_TTS_API_KEY: 'x' }).tts).toBe(true));
+  it('is on with only BODHAN_TTS_API_KEY', () => expect(getHealth({ BODHAN_TTS_API_KEY: 'x' }).tts).toBe(true));
 });
