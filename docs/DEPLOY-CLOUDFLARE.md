@@ -1,6 +1,6 @@
 # Live link on Cloudflare Workers (branch `deploy/cloudflare`)
 
-**Not deployed yet.** These are the owner's steps.
+**Deployed** (Mon 30 Nov 2026, from the terminal, Option B): https://thahaka.dewashish-lambore.workers.dev
 
 - `main` is the hackathon submission: judges run `docker compose up` (unchanged).
 - `deploy/cloudflare` is the same app plus a Cloudflare Worker entry, for the always-on live link. **Workers don't sleep**, so the link works instantly until 2 Dec and after.
