@@ -1,7 +1,7 @@
-import express, { Router } from 'express';
 import { z } from 'zod';
 import { LLM, SEGMENTER } from '@thahaka/shared/config';
 import { postJson, ProviderError, type FetchFn } from './stt/provider';
+import { json, readJson, type Env } from './http';
 
 const SegmentIn = z.object({
   index: z.number().int().min(0),
@@ -42,7 +42,7 @@ export function buildPrompt(req: SegmentRequest): string {
     'Rules:',
     '- Use only the laugh ids given. Never invent a laugh. Each laugh id belongs to at most one joke, and every joke has at least one laugh.',
     '- You may merge neighbouring jokes (a tag, callback or act-out that continues the same bit). Keep jokes in time order.',
-    '- start/end in seconds: start where the joke\'s setup begins, end at its last laugh\'s end.',
+    "- start/end in seconds: start where the joke's setup begins, end at its last laugh's end.",
     '- punchlineSegmentIndex: the index of the transcript segment with the punchline, or -1 if there is no transcript.',
     `- title: ${SEGMENTER.llmTitleMinWords}-${SEGMENTER.llmTitleMaxWords} words naming the bit, in the same Hinglish as the set (Roman script), e.g. "Bangalore traffic", "Mummy aur gym".`,
     '- isCrowdWork: true when the comedian is talking with audience members instead of performing written material.',
@@ -93,47 +93,43 @@ export function checkJokes(out: LlmJokes, req: SegmentRequest): LlmJokes['jokes'
  * POST /api/segment: {segments, laughs, heuristicJokes, meta} -> {jokes, model} | 503 key_not_set.
  * Invalid LLM output is a 502 invalid_llm_output, and the client keeps the heuristic split.
  */
-export function segmentRouter(env: NodeJS.ProcessEnv = process.env, fetchFn: FetchFn = fetch): Router {
-  const router = Router();
-  router.post('/api/segment', express.json({ limit: '1mb' }), async (req, res) => {
-    const key = env.GROQ_API_KEY?.trim();
-    if (!key) return void res.status(503).json({ error: 'key_not_set', provider: 'groq' });
-    const parsed = SegmentRequest.safeParse(req.body);
-    if (!parsed.success) return void res.status(400).json({ error: 'bad_request', detail: parsed.error.issues[0]?.message });
+export async function handleSegment(req: Request, env: Env, fetchFn: FetchFn = fetch): Promise<Response> {
+  const key = env.GROQ_API_KEY?.trim();
+  if (!key) return json(503, { error: 'key_not_set', provider: 'groq' });
+  const parsed = SegmentRequest.safeParse(await readJson(req, 1_000_000));
+  if (!parsed.success) return json(400, { error: 'bad_request', detail: parsed.error.issues[0]?.message });
 
-    const model = env.LLM_MODEL?.trim() || LLM.defaultModel;
+  const model = env.LLM_MODEL?.trim() || LLM.defaultModel;
+  try {
+    const completion = await postJson<{ choices?: { message?: { content?: string } }[] }>(fetchFn, LLM.chatUrl, {
+      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model,
+        messages: [{ role: 'user', content: buildPrompt(parsed.data) }],
+        response_format: { type: 'json_object' },
+        temperature: 0.2,
+        max_completion_tokens: LLM.maxCompletionTokens,
+        // Only gpt-oss accepts these effort values; other models would 400.
+        ...(model.startsWith('openai/gpt-oss') ? { reasoning_effort: 'low' } : {}),
+      }),
+    });
+    const content = completion.choices?.[0]?.message?.content ?? '';
+    let parsedJson: unknown;
     try {
-      const completion = await postJson<{ choices?: { message?: { content?: string } }[] }>(fetchFn, LLM.chatUrl, {
-        headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          model,
-          messages: [{ role: 'user', content: buildPrompt(parsed.data) }],
-          response_format: { type: 'json_object' },
-          temperature: 0.2,
-          max_completion_tokens: LLM.maxCompletionTokens,
-          // Only gpt-oss accepts these effort values; other models would 400.
-          ...(model.startsWith('openai/gpt-oss') ? { reasoning_effort: 'low' } : {}),
-        }),
-      });
-      const content = completion.choices?.[0]?.message?.content ?? '';
-      let json: unknown;
-      try {
-        json = JSON.parse(content);
-      } catch {
-        throw new Error('LLM did not return JSON');
-      }
-      const shaped = LlmJokes.safeParse(json);
-      if (!shaped.success) throw new Error(`LLM JSON failed the schema: ${shaped.error.issues[0]?.message}`);
-      res.json({ jokes: checkJokes(shaped.data, parsed.data), model });
-    } catch (err) {
-      if (err instanceof ProviderError) {
-        console.warn(`[llm] ${err.message}`);
-        if (err.retryAfterSec !== undefined) res.set('Retry-After', String(err.retryAfterSec));
-        return void res.status(err.status === 429 ? 429 : 502).json({ error: 'provider_error', provider: 'groq', detail: err.message });
-      }
-      console.warn(`[llm] invalid output: ${(err as Error).message}`);
-      res.status(502).json({ error: 'invalid_llm_output', detail: (err as Error).message });
+      parsedJson = JSON.parse(content);
+    } catch {
+      throw new Error('LLM did not return JSON');
     }
-  });
-  return router;
+    const shaped = LlmJokes.safeParse(parsedJson);
+    if (!shaped.success) throw new Error(`LLM JSON failed the schema: ${shaped.error.issues[0]?.message}`);
+    return json(200, { jokes: checkJokes(shaped.data, parsed.data), model });
+  } catch (err) {
+    if (err instanceof ProviderError) {
+      console.warn(`[llm] ${err.message}`);
+      const headers: Record<string, string> = err.retryAfterSec !== undefined ? { 'Retry-After': String(err.retryAfterSec) } : {};
+      return json(err.status === 429 ? 429 : 502, { error: 'provider_error', provider: 'groq', detail: err.message }, headers);
+    }
+    console.warn(`[llm] invalid output: ${(err as Error).message}`);
+    return json(502, { error: 'invalid_llm_output', detail: (err as Error).message });
+  }
 }

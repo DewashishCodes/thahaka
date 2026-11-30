@@ -2,7 +2,7 @@ import type { AddressInfo } from 'node:net';
 import express from 'express';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { toCommand } from '@thahaka/shared/commands';
-import { commandRouter } from './command';
+import { commandRouter } from './routers';
 
 const llmReply = (content: unknown) =>
   new Response(JSON.stringify({ choices: [{ message: { content: typeof content === 'string' ? content : JSON.stringify(content) } }] }), {

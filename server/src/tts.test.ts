@@ -1,7 +1,8 @@
 import type { AddressInfo } from 'node:net';
 import express from 'express';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ttsRouter, ttsVoice } from './tts';
+import { ttsRouter } from './routers';
+import { ttsVoice } from './tts';
 
 const wav = () => {
   const b = Buffer.alloc(64);

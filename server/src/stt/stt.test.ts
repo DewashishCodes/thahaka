@@ -2,7 +2,7 @@ import type { AddressInfo } from 'node:net';
 import express from 'express';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PROVIDERS } from '@thahaka/shared/config';
-import { transcribeRouter } from '../transcribe';
+import { transcribeRouter } from '../routers';
 import { bodhan, transliterateToRoman } from './bodhan';
 import { groq, groqPrompt, HINGLISH_HINT } from './groq';
 import { parseRetryAfter, ProviderError } from './provider';

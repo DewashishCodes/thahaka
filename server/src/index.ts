@@ -2,11 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import compression from 'compression';
 import express from 'express';
-import { commandRouter } from './command';
 import { getHealth } from './health';
-import { segmentRouter } from './segment';
-import { transcribeRouter } from './transcribe';
-import { ttsRouter } from './tts';
+import { commandRouter, segmentRouter, transcribeRouter, ttsRouter } from './routers';
 
 // npm start without Docker: read .env from the repo root if it exists (Docker passes env vars instead).
 const envFile = path.resolve(__dirname, '../../.env');
