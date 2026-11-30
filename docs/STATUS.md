@@ -52,7 +52,7 @@ No loops, retries or batch runs. All unit tests mock `fetch`.
 
 ### a. Bodhan TTS (the debrief in Bodhan's voice)
 The request matches the docs, but this key isn't allowed `indic-speak`.
-1. Bodhan console → API keys → enable **indic-speak** (and **indic-transliterate**: the same key probably can't transliterate either, so Bodhan transcripts would stay in Devanagari).
+1. Bodhan keys are scoped to one model, so make a new key for **indic-speak** and put it in `BODHAN_TTS_API_KEY` (optionally another for **indic-transliterate** in `BODHAN_TRANSLITERATE_API_KEY`). Keep `BODHAN_API_KEY` for `indic-transcribe`.
 2. `npm run build && npm start`, open `/set/demo`, press **▶ Replay**. The line above the debrief should read "Debrief · Bodhan voice". If it says "browser voice", check the server log for `[tts]`.
 
 ### b. Real microphone + Chrome speech recognition (the "8 of 10 commands" acceptance)
@@ -87,7 +87,7 @@ Supported (`saaras:v4`, translit mode, keyterms) but **never called**. To try it
 ## 4. Your remaining manual steps (in order)
 
 1. **Push the tags** (§1 above).
-2. **Keys:** enable `indic-speak` and `indic-transliterate` on the Bodhan key (§3a). Optional: `cp .env.example .env` for local runs.
+2. **Keys:** add `BODHAN_TTS_API_KEY` (and optionally `BODHAN_TRANSLITERATE_API_KEY`) (§3a). Optional: `cp .env.example .env` for local runs.
 3. **Make the repo public:** GitHub → Settings → General → Danger Zone → Change visibility (PRD §12).
 4. **Deploy to Render:** follow [`docs/DEPLOY.md`](DEPLOY.md) (Blueprint from `render.yaml`, paste `BODHAN_API_KEY` and `GROQ_API_KEY`), then:
    ```bash
