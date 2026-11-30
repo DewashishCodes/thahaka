@@ -10,7 +10,7 @@ const check = (name, ok, extra = '') => console.log(`${ok ? 'PASS' : 'FAIL'}  ${
 
 // Capture everything the app says out loud.
 await b.cdp('Page.addScriptToEvaluateOnNewDocument', {
-  source: `window.__said = []; if (window.speechSynthesis) window.speechSynthesis.speak = (u) => { window.__said.push(u.text); setTimeout(() => u.onend && u.onend(), 10); };`,
+  source: `localStorage.setItem('thahaka.locale', 'hinglish'); window.__said = []; if (window.speechSynthesis) window.speechSynthesis.speak = (u) => { window.__said.push(u.text); setTimeout(() => u.onend && u.onend(), 10); };`,
 });
 
 const say = async (text) => {
@@ -92,13 +92,13 @@ try {
   check('Devanagari rename', (await titles())[2]?.includes('ऑटो वाला'));
 
   // Word fix: select a word in the transcript, then say the correction
-  await b.click('Word fix');
+  await b.click('Fix a word');
   await sleep(200);
   const word = await b.eval(`(() => { const w = document.querySelector('section[aria-label=Transcript] li button'); w.click(); return w.innerText; })()`);
   await sleep(200);
   await say('galat hai, chai-wala bola tha');
   check('fix word', (await page()).includes(`“${word}” → “chai-wala”`), word);
-  check('help sheet present', (await page()).includes('Voice commands ?'));
+  check('help sheet present', (await page()).toLowerCase().includes('voice commands'));
 } catch (e) {
   console.log('FAIL  ' + e.message);
   console.log((await b.text().catch(() => '')).slice(0, 800));

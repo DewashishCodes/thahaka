@@ -40,15 +40,15 @@ try {
   await b.waitFor(`document.body.innerText.includes('Processing when online')`, 5000);
   check('offline set shows "Processing when online"', true);
   await sleep(1500);
-  check('nothing ran while offline', !(await b.text()).includes('Laughs dhoondh'));
+  check('nothing ran while offline', !(await b.text()).includes('Finding laughs'));
 
   await offline(false);
-  await b.waitFor(`document.body.innerText.includes('Laughs dhoondh')`, 10000);
+  await b.waitFor(`document.body.innerText.includes('Finding laughs')`, 10000);
   check('analysis starts by itself on "online"', true);
   await b.waitFor(`!!document.querySelector('section[aria-label=Summary]')`, 60000);
   check('set reaches the report', true);
   const t = await b.text();
-  check('crowd 5 -> "Low confidence, small room" shown', t.includes('Low confidence, small room'));
+  check('crowd 5 -> "Low confidence, small room" shown', t.toLowerCase().includes('low confidence, small room'));
   check('no key -> transcript unavailable, report still renders', t.includes('Transcript unavailable (key not set)'));
 } catch (e) {
   console.log('FAIL  ' + e.message);
