@@ -458,42 +458,24 @@ All endpoints are same-origin. Errors are JSON: `{ "error": "key_not_set" | "bad
 **Your sets stay on your phone.** Everything is stored in the browser's IndexedDB. The server is stateless: it relays one ≤ 28 s chunk (or a short text) to the provider you chose and forgets it.
 
 ```mermaid
-erDiagram
-    SET ||--o{ CHUNK : "recorded as"
-    SET ||--o{ LAUGH : has
-    SET ||--o{ SEGMENT : "transcribed into"
-    SET ||--o{ JOKE : "split into"
-    SET ||--o| ANALYSIS : "frames + peaks"
-    JOKE }o--o{ LAUGH : "laughIds"
-    SET {
-        string id
-        string venue
-        number crowdSize
-        number roomBaselineDb
-        number durationSec
-        string status
-    }
-    LAUGH {
-        number start
-        number end
-        number peakDbAboveRoom
-        bool uncertain
-        bool confirmed
-    }
-    SEGMENT {
-        number start
-        number end
-        string text
-        string textRoman
-    }
-    JOKE {
-        number index
-        string title
-        number score
-        number roomRelative
-        string strength
-        string tags
-    }
+flowchart LR
+    subgraph IDB["📱 IndexedDB on the phone (Dexie)"]
+        direction LR
+        SET["sets<br/>venue · area · crowd ·<br/>room baseline · duration · status"]
+        CH["chunks<br/>5 s audio blobs"]
+        AN["analyses<br/>YAMNet frames · waveform peaks"]
+        LA["laughs<br/>start · end · dB over room ·<br/>uncertain · confirmed"]
+        SG["segments<br/>start · end · text · textRoman"]
+        JK["jokes<br/>title · score · room-relative ·<br/>strength · tags · notes · laughIds"]
+        VO["vocab<br/>words you fixed"]
+    end
+    SET --> CH
+    SET --> AN
+    SET --> LA
+    SET --> SG
+    SET --> JK
+    JK -. "laughIds" .-> LA
+    VO -. "hint for the next transcription" .-> SG
 ```
 
 - No accounts, no analytics, no server-side storage.
