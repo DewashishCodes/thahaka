@@ -21,9 +21,9 @@ export function SetCard({ set, badge, jokes, laughs = [] }: { set: ComedySet; ba
       to={`/set/${set.id}`}
       className="chunky lift block rounded-2xl bg-card p-4 hover:border-ink/40"
     >
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-start justify-between gap-x-2 gap-y-1">
         <h3 className="font-bold tracking-tight">{[set.venue, set.area].filter(Boolean).join(', ') || S.untitledSet}</h3>
-        {badge && <span className="shrink-0 rounded-md bg-ink/[0.06] px-2 py-0.5 text-xs font-medium">{badge}</span>}
+        {badge && <span className="max-w-full rounded-md bg-ink/[0.06] px-2 py-0.5 text-xs font-medium">{badge}</span>}
       </div>
       <p className="label-mono mt-1 text-muted">{facts.join(' · ')}</p>
       {laughs.length > 0 && set.durationSec > 0 && <MiniWave durationSec={set.durationSec} laughs={laughs} />}
