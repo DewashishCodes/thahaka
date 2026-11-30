@@ -27,8 +27,9 @@ export function ProviderChips() {
         return (
           <li
             key={text}
-            className={`rounded-full border px-3 py-1 text-xs ${ok ? 'border-ok/50 bg-ok/10 text-ok' : 'border-line bg-panel text-muted'}`}
+            className={`label-mono flex items-center gap-1.5 rounded-full border-2 px-3 py-1 ${ok ? 'border-ink bg-card' : 'border-ink/25 text-muted'}`}
           >
+            <span aria-hidden="true" className={`h-2 w-2 rounded-full ${ok ? 'bg-ok' : 'bg-ink/25'}`} />
             {text}
           </li>
         );

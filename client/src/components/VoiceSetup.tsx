@@ -5,11 +5,11 @@ import { speak } from '../voice/speak';
 import { loadSetup, saveSetup } from '../voice/setupDraft';
 import { VoiceInput } from './VoiceInput';
 
-const FIELDS: { key: 'venue' | 'area' | 'crowdSize' | 'languages'; label: string }[] = [
-  { key: 'venue', label: 'Venue' },
-  { key: 'area', label: 'Area' },
-  { key: 'crowdSize', label: 'Crowd' },
-  { key: 'languages', label: 'Language' },
+const FIELDS: { key: 'venue' | 'area' | 'crowdSize' | 'languages'; label: () => string }[] = [
+  { key: 'venue', label: () => S.fieldVenue },
+  { key: 'area', label: () => S.fieldArea },
+  { key: 'crowdSize', label: () => S.fieldCrowd },
+  { key: 'languages', label: () => S.fieldLanguage },
 ];
 
 /** PRD §6 Step 2: speak the venue, area, crowd and languages; hear it back; correct by voice or by tapping a field. */
@@ -55,33 +55,33 @@ export function VoiceSetup() {
   };
 
   return (
-    <section aria-label={S.setupTitle} className="flex flex-col gap-3 rounded-2xl border border-line bg-panel p-4">
+    <section aria-label={S.setupTitle} className="flex flex-col gap-4">
       <div>
-        <h2 className="font-semibold">{S.setupTitle}</h2>
-        <p className="text-sm text-muted">{S.setupHint}</p>
+        <h1 className="text-4xl font-bold leading-[0.95] tracking-tight">{S.setupTitle}</h1>
+        <p className="mt-2 text-sm text-muted">{S.setupHint}</p>
       </div>
-      <VoiceInput onText={onText} placeholder="Canvas, Bandra, 15 log, Hinglish" label={S.setupMic} />
+      <VoiceInput onText={onText} placeholder={S.setupPlaceholder} label={S.setupMic} />
       {heard && (
-        <p className="text-xs text-muted">
-          Suna: “{heard}”
+        <p className="hb-rise text-xs text-muted">
+          {S.heard}: “{heard}”
         </p>
       )}
       {reply && (
-        <p aria-live="polite" className="text-sm font-medium text-ochre">
+        <p aria-live="polite" className="hb-rise text-2xl font-bold leading-tight tracking-tight">
           {reply}
         </p>
       )}
       <div className="grid grid-cols-2 gap-2 text-sm">
-        {FIELDS.map((f) => (
-          <label key={f.key} className="flex flex-col gap-1">
-            <span className="text-xs text-muted">{f.label}</span>
+        {FIELDS.map((f, i) => (
+          <label key={f.key} className={`flex flex-col gap-0.5 rounded-xl border-2 border-ink bg-card px-3 py-2 ${shown(f.key) ? 'hb-rise' : ''}`} style={{ animationDelay: `${i * 0.08}s` }}>
+            <span className="label-mono text-muted">{f.label()}</span>
             <input
               key={shown(f.key)}
               defaultValue={shown(f.key)}
               inputMode={f.key === 'crowdSize' ? 'numeric' : undefined}
               placeholder="—"
               onBlur={(e) => e.target.value !== shown(f.key) && edit(f.key, e.target.value)}
-              className="min-h-11 rounded-lg border border-line bg-card px-2"
+              className="min-h-8 bg-transparent text-base font-bold outline-none"
             />
           </label>
         ))}
