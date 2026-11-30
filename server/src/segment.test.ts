@@ -102,4 +102,14 @@ describe('POST /api/segment', () => {
     expect(res.status).toBe(502);
     expect(json.error).toBe('provider_error');
   });
+
+  it('moves a punchline that comes after its laugh to the line before the laugh', async () => {
+    const body = {
+      ...request,
+      segments: [...request.segments, { index: 2, start: 30, end: 40, text: 'after the laugh' }],
+    };
+    const { res, json } = await call({ GROQ_API_KEY: 'gk' }, llmReply({ jokes: [joke({ punchlineSegmentIndex: 2 })] }), body);
+    expect(res.status).toBe(200);
+    expect((json.jokes as { punchlineSegmentIndex: number }[])[0]!.punchlineSegmentIndex).toBe(1);
+  });
 });

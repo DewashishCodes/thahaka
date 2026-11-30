@@ -63,13 +63,21 @@ export function checkJokes(out: LlmJokes, req: SegmentRequest): LlmJokes['jokes'
   const known = new Set(req.laughs.map((l) => l.id));
   const segIdx = new Set(req.segments.map((s) => s.index));
   const used = new Set<string>();
-  const jokes = out.jokes.map((j, n) => {
+  const jokes = out.jokes.map((jIn, n) => {
+    let j = jIn;
     for (const id of j.laughIds) {
       if (!known.has(id)) throw new Error(`joke ${n + 1}: unknown laugh ${id}`);
       if (used.has(id)) throw new Error(`joke ${n + 1}: laugh ${id} used twice`);
       used.add(id);
     }
     if (j.punchlineSegmentIndex !== -1 && !segIdx.has(j.punchlineSegmentIndex)) throw new Error(`joke ${n + 1}: bad punchlineSegmentIndex`);
+    // The punchline comes before its laugh. If the LLM picked a later line, use the last line that starts before it.
+    const firstLaugh = Math.min(...j.laughIds.map((id) => req.laughs.find((l) => l.id === id)!.start));
+    const chosen = req.segments.find((s) => s.index === j.punchlineSegmentIndex);
+    if (chosen && chosen.start >= firstLaugh) {
+      const before = req.segments.filter((s) => s.start < firstLaugh).sort((a, b) => b.start - a.start)[0];
+      j = { ...j, punchlineSegmentIndex: before ? before.index : -1 };
+    }
     if (!(j.end > j.start)) throw new Error(`joke ${n + 1}: end before start`);
     const words = j.title.trim().split(/\s+/).filter(Boolean);
     if (words.length < SEGMENTER.llmTitleMinWords) throw new Error(`joke ${n + 1}: title too short`);
