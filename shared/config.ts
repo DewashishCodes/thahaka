@@ -97,6 +97,21 @@ export const METRICS = {
   lowConfidenceMinLaughs: 3,
 } as const;
 
+/** Report "laugh heartbeat" line (UI round 3). Units are the SVG viewBox. */
+export const HEARTBEAT = {
+  width: 1000,
+  height: 120,
+  baseline: 108,
+  /** Peak height: base + per second of laughter + per dB above the room (clamped), capped at maxAmp. */
+  baseAmp: 22,
+  ampPerSec: 11,
+  ampPerDb: 1.6,
+  maxAmp: 98,
+  /** Idle wiggle so speech-without-laughs still looks alive (a flat line is a dead zone). */
+  wiggleStepSec: 3,
+  wiggleAmp: 4,
+} as const;
+
 /** §6 Step 6: spoken debrief */
 export const DEBRIEF = {
   maxSecAfterStop: 60,
