@@ -100,7 +100,6 @@ export const METRICS = {
 /** §6 Step 6: spoken debrief */
 export const DEBRIEF = {
   maxSecAfterStop: 60,
-  browserVoiceLangs: ['hi-IN', 'en-IN'],
 } as const;
 
 /** §6 Step 2: voice setup */
@@ -111,7 +110,6 @@ export const SETUP = {
 
 /** §6 Step 8: voice edits */
 export const COMMANDS = {
-  speechLang: 'hi-IN',
   /** Ambiguous if the LLM's top two options are within this confidence. */
   ambiguousDelta: 0.15,
   undoSec: 10,

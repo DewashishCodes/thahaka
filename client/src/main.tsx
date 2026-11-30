@@ -4,6 +4,7 @@ import { BrowserRouter, Route, Routes } from 'react-router';
 import './index.css';
 import { watchOnline } from './analysis/pipeline';
 import { seedDemo } from './db';
+import { initLocale } from './locale';
 import { Layout } from './Layout';
 import { Home } from './pages/Home';
 import { Placeholder } from './pages/Placeholder';
@@ -12,6 +13,8 @@ import { SetPage } from './pages/SetPage';
 
 // TF.js (~800 kB) only loads on pages that analyse audio.
 const Lab = lazy(() => import('./pages/Lab').then((m) => ({ default: m.Lab })));
+
+initLocale();
 
 // The demo set must exist even with no keys and no network to providers.
 seedDemo().catch((err) => console.error('Demo seed failed', err));

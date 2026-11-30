@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { COMMANDS } from '@thahaka/shared/config';
+import { S } from '@thahaka/shared/strings';
 
 // Minimal Web Speech API types (not in TypeScript's DOM lib).
 interface RecognitionResultEvent {
@@ -30,10 +30,10 @@ export const speechSupported = () => typeof window !== 'undefined' && !!recognit
 export type SpeechError = 'not-allowed' | 'no-speech' | 'network' | 'other';
 
 /**
- * Hold-to-talk speech recognition (hi-IN, final results only). Call `start()` on press and `stop()` on release;
+ * Hold-to-talk speech recognition (in the app language: en-IN or hi-IN; final results only). Call `start()` on press and `stop()` on release;
  * `onText` gets the final transcript once the engine finishes.
  */
-export function useSpeech(onText: (text: string) => void, lang: string = COMMANDS.speechLang) {
+export function useSpeech(onText: (text: string) => void, lang: string = S.speechLang) {
   const [listening, setListening] = useState(false);
   const [error, setError] = useState<SpeechError | null>(null);
   const rec = useRef<Recognition | null>(null);

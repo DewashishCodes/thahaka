@@ -1,5 +1,5 @@
-import { DEBRIEF } from '@thahaka/shared/config';
 import { splitSentences } from '@thahaka/shared/debrief';
+import { S } from '@thahaka/shared/strings';
 import { fetchHealth } from '../health';
 
 export type Voice = 'bodhan' | 'browser' | 'none';
@@ -8,10 +8,10 @@ let current: { cancel: () => void } | null = null;
 /** Set after a non-retryable /api/tts failure (e.g. a key without TTS access) so we stop spending calls this session. */
 let bodhanOff = false;
 
-/** Picks a hi-IN voice, then en-IN, else the browser default (PRD Step 6). */
+/** Picks a voice for the app language (Hindi/Hinglish: hi-IN then en-IN; English: en-IN first), else the default. */
 function browserVoice(): SpeechSynthesisVoice | undefined {
   const voices = window.speechSynthesis.getVoices();
-  for (const lang of DEBRIEF.browserVoiceLangs) {
+  for (const lang of S.voiceLangs) {
     const v = voices.find((x) => x.lang.replace('_', '-').toLowerCase() === lang.toLowerCase());
     if (v) return v;
   }
@@ -26,7 +26,7 @@ function speakBrowser(sentences: string[], signal: { cancelled: boolean }): Prom
     let left = sentences.length;
     for (const s of sentences) {
       const u = new SpeechSynthesisUtterance(s);
-      u.lang = voice?.lang ?? DEBRIEF.browserVoiceLangs[0];
+      u.lang = voice?.lang ?? S.voiceLangs[0]!;
       if (voice) u.voice = voice;
       u.onend = u.onerror = () => {
         if (--left === 0 || signal.cancelled) resolve();
@@ -38,7 +38,7 @@ function speakBrowser(sentences: string[], signal: { cancelled: boolean }): Prom
 
 async function fetchTts(text: string): Promise<Blob | 'retryable' | 'off'> {
   try {
-    const res = await fetch('/api/tts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text }) });
+    const res = await fetch('/api/tts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, lang: S.ttsLang }) });
     if (res.ok) return await res.blob();
     return res.status === 429 ? 'retryable' : 'off';
   } catch {
