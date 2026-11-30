@@ -57,6 +57,9 @@ const EN = {
   roomNoisy: 'Room: noisy',
   roomChecking: 'Checking the room… stay quiet for 10 seconds',
   skip: 'Skip',
+  ready: 'Ready?',
+  micLevel: 'Mic level',
+  baselineSkipped: 'Baseline: the first 10 seconds of the set',
   micOpening: 'Opening the mic…',
 
   // Record
@@ -238,6 +241,8 @@ const HINGLISH: Strings = {
   setupConfirmTail: 'Phone ko stage ki taraf rakho.',
   setupNotUnderstood: "Samjha nahi. Bolo jaise: 'Canvas, Bandra, 15 log, Hinglish'.",
   roomChecking: 'Room check… 10 seconds chup raho',
+  ready: 'Ready?',
+  baselineSkipped: 'Baseline: set ke pehle 10 seconds',
   micOpening: 'Mic khol rahe hain…',
   saving: 'Save ho raha hai…',
   phoneTooFar: 'Phone door hai, paas rakho.',
@@ -367,6 +372,9 @@ const HI: Strings = {
   roomNoisy: 'कमरा: शोर',
   roomChecking: 'कमरे की जाँच… 10 सेकंड शांत रहें',
   skip: 'छोड़ें',
+  ready: 'तैयार?',
+  micLevel: 'माइक लेवल',
+  baselineSkipped: 'बेसलाइन: सेट के पहले 10 सेकंड',
   micOpening: 'माइक खुल रहा है…',
   recording: 'रिकॉर्डिंग',
   laughMeter: 'हँसी मीटर',

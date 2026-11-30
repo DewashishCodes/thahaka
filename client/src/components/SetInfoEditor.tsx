@@ -9,7 +9,7 @@ export function SetInfoEditor({ set }: { set: ComedySet }) {
   const [open, setOpen] = useState(false);
   if (!open)
     return (
-      <button type="button" onClick={() => setOpen(true)} className="min-h-11 rounded-full border border-line px-3 text-xs text-muted">
+      <button type="button" onClick={() => setOpen(true)} className="label-mono min-h-11 rounded-full border-2 border-ink bg-card px-3">
         {S.editSetInfo}
       </button>
     );
@@ -31,22 +31,22 @@ export function SetInfoEditor({ set }: { set: ComedySet }) {
     <form onSubmit={(e) => void save(e)} className="mt-2 grid w-full grid-cols-3 gap-2 text-sm">
       {(
         [
-          ['venue', 'Venue', set.venue ?? ''],
-          ['area', 'Area', set.area ?? ''],
-          ['crowd', 'Crowd', set.crowdSize ? String(set.crowdSize) : ''],
-        ] as const
+          ['venue', S.fieldVenue, set.venue ?? ''],
+          ['area', S.fieldArea, set.area ?? ''],
+          ['crowd', S.fieldCrowd, set.crowdSize ? String(set.crowdSize) : ''],
+        ]
       ).map(([name, label, value]) => (
         <label key={name} className="flex flex-col gap-1">
-          <span className="text-xs text-muted">{label}</span>
-          <input name={name} defaultValue={value} inputMode={name === 'crowd' ? 'numeric' : undefined} className="min-h-11 rounded-lg border border-line bg-card px-2" />
+          <span className="label-mono text-muted">{label}</span>
+          <input name={name} defaultValue={value} inputMode={name === 'crowd' ? 'numeric' : undefined} className="min-h-11 rounded-lg border-2 border-ink bg-card px-2 font-bold" />
         </label>
       ))}
       <div className="col-span-3 flex gap-2">
         <button type="submit" className="min-h-11 flex-1 rounded-lg bg-haldi font-semibold text-ink">
-          Save
+          {S.save}
         </button>
         <button type="button" onClick={() => setOpen(false)} className="min-h-11 flex-1 rounded-lg ring-1 ring-line">
-          Cancel
+          {S.cancel}
         </button>
       </div>
     </form>

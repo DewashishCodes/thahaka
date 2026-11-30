@@ -150,14 +150,14 @@ export function Record() {
             {status?.clipping && <Banner>{S.tooLoud}</Banner>}
           </div>
           <span className="flex items-center gap-2 text-sm uppercase tracking-widest">
-            <span className="h-2 w-2 animate-pulse rounded-full bg-dead" /> Recording
+            <span className="h-2 w-2 animate-pulse rounded-full bg-dead" /> {S.recording}
           </span>
           <span className="text-7xl font-light tabular-nums" aria-label="Elapsed time">
             {mmss(elapsed)}
           </span>
           <div className="w-full max-w-sm">
-            <LevelBar value={status?.meter ?? 0} label="Laugh meter" className="opacity-70" />
-            <p className="mt-2 text-center text-xs">Laugh meter</p>
+            <LevelBar value={status?.meter ?? 0} label={S.laughMeter} className="opacity-70" />
+            <p className="mt-2 text-center text-xs">{S.laughMeter}</p>
           </div>
           <button
             type="button"

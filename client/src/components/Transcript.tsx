@@ -25,9 +25,9 @@ export function Transcript({
   const hasRoman = segments.some((s) => s.textRoman);
 
   return (
-    <section className="rounded-xl border border-line bg-panel p-4" aria-label="Transcript">
+    <section className="chunky rounded-2xl bg-card p-4" aria-label="Transcript">
       <div className="mb-2 flex items-center justify-between">
-        <h2 className="font-semibold">Transcript</h2>
+        <h2 className="label-mono">{S.transcript}</h2>
         <div className="flex gap-2">
         {onSelectWord && (
           <button
@@ -37,7 +37,7 @@ export function Transcript({
               setOriginal(false);
               onSelectWord(null);
             }}
-            className={`min-h-10 rounded-full border px-3 text-xs ${fixing ? 'border-haldi text-ochre' : 'border-line text-muted'}`}
+            className={`min-h-10 rounded-full border-2 border-ink px-3 text-xs font-bold ${fixing ? 'bg-haldi' : 'bg-card'}`}
             aria-pressed={fixing}
           >
             {S.wordFix}
@@ -47,21 +47,21 @@ export function Transcript({
           <button
             type="button"
             onClick={() => setOriginal(!original)}
-            className="min-h-10 rounded-full border border-line px-3 text-xs text-muted"
+            className="min-h-10 rounded-full border-2 border-ink bg-card px-3 text-xs font-bold"
             aria-pressed={original}
           >
-            {original ? 'Roman' : 'Original script'}
+            {original ? S.roman : S.originalScript}
           </button>
         )}
         </div>
       </div>
-      {fixing && <p className="mb-2 text-xs text-ochre">Galat word pe tap karo, phir 🎤 pe bolo: “galat hai, … bola tha”.</p>}
+      {fixing && <p className="mb-2 text-xs font-medium text-ochre">{S.wordFixHint}</p>}
       <ol className="flex flex-col gap-1">
         {segments.map((s) => {
           const active = currentTime !== undefined && currentTime >= s.start && currentTime < s.end;
           const dead = deadZones.some((z) => s.start < z.end && s.end > z.start);
           if (s.status === 'skipped') return null; // laughter or silence: shown as laugh bars instead
-          const text = s.status === 'untranscribed' ? '(untranscribed)' : (original ? s.text : (s.textRoman ?? s.text)) || '…';
+          const text = s.status === 'untranscribed' ? S.untranscribed : (original ? s.text : (s.textRoman ?? s.text)) || '…';
           if (fixing && s.status === 'ok')
             return (
               <li key={s.id} className="px-2 py-1">

@@ -9,7 +9,7 @@ export function RoomChip({ baseline }: { baseline: number }) {
   const noisy = isNoisyRoom(baseline);
   return (
     <span
-      className={`rounded-full border px-3 py-1 text-sm ${noisy ? 'border-dead/50 bg-dead/10 text-dead' : 'border-ok/50 bg-ok/10 text-ok'}`}
+      className={`label-mono rounded-full border-2 px-3 py-1 ${noisy ? 'border-dead text-dead' : 'border-ink'}`}
     >
       {noisy ? S.roomNoisy : S.roomOk} · {baseline.toFixed(0)} dBFS
     </span>
@@ -44,13 +44,13 @@ export function RoomCheck({ stream, onStart }: { stream: MediaStream; onStart: (
 
   return (
     <section className="flex flex-col items-center gap-6 py-8 text-center">
-      <h1 className="text-xl font-semibold">{done ? 'Ready?' : S.roomChecking}</h1>
-      <LevelBar value={level} label="Mic level" />
+      <h1 className="text-3xl font-bold tracking-tight">{done ? S.ready : S.roomChecking}</h1>
+      <LevelBar value={level} label={S.micLevel} />
       <div aria-live="polite" className="min-h-8">
         {baseline !== null ? (
           <RoomChip baseline={baseline} />
         ) : skipped ? (
-          <span className="text-sm text-muted">Baseline: first 10 s of the set</span>
+          <span className="text-sm text-muted">{S.baselineSkipped}</span>
         ) : (
           <span className="text-4xl font-bold tabular-nums text-muted">{secondsLeft}</span>
         )}
@@ -59,12 +59,12 @@ export function RoomCheck({ stream, onStart }: { stream: MediaStream; onStart: (
         <button
           type="button"
           onClick={() => onStart(baseline)}
-          className="h-32 w-32 rounded-full bg-haldi text-2xl font-bold text-ink active:scale-95"
+          className="chunky h-32 w-32 rounded-full bg-haldi text-2xl font-bold text-ink active:scale-95"
         >
           {S.start}
         </button>
       ) : (
-        <button type="button" onClick={() => setSkipped(true)} className="px-6 py-3 text-muted underline">
+        <button type="button" onClick={() => setSkipped(true)} className="min-h-11 px-6 font-bold underline">
           {S.skip}
         </button>
       )}
