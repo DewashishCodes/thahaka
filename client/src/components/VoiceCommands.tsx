@@ -77,7 +77,7 @@ export function VoiceCommands({
       showToast({ text, undo: snap });
       onDone?.();
     } catch (e) {
-      const text = e instanceof CommandError ? e.message : `Nahi ho paaya: ${(e as Error).message}`;
+      const text = e instanceof CommandError ? e.message : S.err.failed((e as Error).message);
       showToast({ text, error: true });
       void speak(text);
     }
@@ -131,10 +131,10 @@ export function VoiceCommands({
   };
 
   return (
-    <section aria-label="Voice edits" className="sticky bottom-0 z-20 -mx-4 flex flex-col gap-2 border-t border-line bg-paper/95 px-4 pb-4 pt-3 backdrop-blur">
+    <section aria-label="Voice edits" className="sticky bottom-0 z-20 -mx-4 flex flex-col gap-2 border-t-2 border-ink bg-paper/95 px-4 pb-4 pt-3 backdrop-blur">
       <div aria-live="polite" className="flex flex-col gap-2">
         {toast && (
-          <div role="status" className={`flex items-center justify-between gap-3 rounded-xl px-3 py-2 text-sm ${toast.error ? 'bg-dead/15 text-dead' : 'bg-ok/15 text-ok'}`}>
+          <div role="status" className={`hb-rise flex items-center justify-between gap-3 rounded-xl border-2 px-3 py-2 text-sm font-medium ${toast.error ? 'border-dead bg-card text-dead' : 'border-ink bg-haldi text-ink'}`}>
             <span>{toast.text}</span>
             {toast.undo && (
               <button
@@ -146,7 +146,7 @@ export function VoiceCommands({
                   timer.current = window.setTimeout(() => setToast(null), 2000);
                   onDone?.();
                 }}
-                className="min-h-10 shrink-0 rounded-lg bg-ink px-3 font-semibold text-paper"
+                className="min-h-10 shrink-0 rounded-lg bg-ink px-3 font-bold text-paper"
               >
                 {S.undo}
               </button>
@@ -154,11 +154,11 @@ export function VoiceCommands({
           </div>
         )}
         {confirm && (
-          <div className="flex flex-wrap items-center gap-2 rounded-xl border border-haldi/60 bg-haldi/10 p-3">
-            <p className="w-full font-medium">
+          <div className="chunky hb-rise flex flex-wrap items-center gap-2 rounded-2xl bg-card p-3">
+            <p className="w-full font-bold">
               {confirm.intent === 'merge' ? confirmMerge(confirm.a, confirm.b) : confirm.intent === 'delete' ? confirmDelete(confirm.joke) : ''}
             </p>
-            <button type="button" onClick={() => void run(confirm)} className="min-h-11 flex-1 rounded-lg bg-haldi font-semibold text-ink">
+            <button type="button" onClick={() => void run(confirm)} className="min-h-11 flex-1 rounded-xl border-2 border-ink bg-haldi font-bold text-ink">
               {S.yes}
             </button>
             <button
@@ -167,64 +167,52 @@ export function VoiceCommands({
                 setConfirm(null);
                 showToast({ text: S.cancelled });
               }}
-              className="min-h-11 flex-1 rounded-lg bg-panel font-semibold ring-1 ring-line"
+              className="min-h-11 flex-1 rounded-xl border-2 border-ink bg-card font-bold"
             >
               {S.no}
             </button>
           </div>
         )}
         {choices && (
-          <div className="flex flex-col gap-2 rounded-xl border border-line bg-panel p-3">
-            <p className="text-sm text-muted">{S.whichOne}</p>
+          <div className="chunky hb-rise flex flex-col gap-2 rounded-2xl bg-card p-3">
+            <p className="text-sm font-bold">{S.whichOne}</p>
             <div className="flex flex-wrap gap-2">
               {choices.map((c) => (
-                <button key={JSON.stringify(c)} type="button" onClick={() => handle(c)} className="min-h-11 flex-1 rounded-lg bg-card px-3 text-left ring-1 ring-haldi/60">
+                <button key={JSON.stringify(c)} type="button" onClick={() => handle(c)} className="min-h-11 flex-1 rounded-xl border-2 border-ink bg-paper px-3 text-left font-medium hover:bg-haldi">
                   {describeCommand(c)}
                 </button>
               ))}
             </div>
           </div>
         )}
-        {help && <p className="rounded-xl bg-panel px-3 py-2 text-sm text-ochre">{S.commandNotUnderstood}</p>}
+        {help && <p className="hb-rise rounded-xl border-2 border-ink bg-card px-3 py-2 text-sm font-medium">{S.commandNotUnderstood}</p>}
         {heard && (
           <p className="text-xs text-muted">
-            Suna: “{heard}” {busy && '· samajh rahe hain…'}
+            {S.heard}: “{heard}” {busy && `· ${S.thinking}`}
           </p>
         )}
-        {selectedWord && <p className="text-xs text-ochre">Word chuna: “{selectedWord.word}”. Ab bolo: “galat hai, … bola tha”.</p>}
+        {selectedWord && <p className="text-xs font-medium text-ochre">{S.wordPicked(selectedWord.word)}</p>}
       </div>
-      <VoiceInput onText={(t) => void onText(t)} placeholder="Joke 3 ka naam auto wala rakho" disabled={busy} />
+      <VoiceInput onText={(t) => void onText(t)} placeholder={S.commandPlaceholder} disabled={busy} />
       <VoiceHelp />
     </section>
   );
 }
 
-const EXAMPLES: [string, string][] = [
-  ['Naam badlo', 'Joke 3 ka naam Bangalore traffic rakho'],
-  ['Merge', 'Five aur six ek hi joke hai'],
-  ['Tag', 'Joke 7 ko rewrite tag karo (rewrite / keep / cut / new)'],
-  ['Note', 'Joke 2 note: second line cut karna hai'],
-  ['Laugh check', 'Joke 4 wala laugh real tha / fake tha'],
-  ['Word fix', '✎ Word fix → word pe tap → “Galat hai, chai-wala bola tha”'],
-  ['Debrief', 'Debrief dobara sunao'],
-  ['Delete', 'Joke 9 hatao'],
-  ['Haan / nahi', 'Merge aur delete se pehle poochenge: “haan” ya “nahi”'],
-];
-
-/** PRD Phase 5 task 8: the voice commands help sheet. */
+/** The voice commands help sheet, in the app language. */
 export function VoiceHelp() {
   return (
     <details className="text-sm">
-      <summary className="flex min-h-11 cursor-pointer select-none items-center text-muted">{S.voiceHelpTitle}</summary>
-      <dl className="mt-2 grid max-h-[40vh] grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 overflow-y-auto rounded-xl border border-line bg-panel p-3">
-        {EXAMPLES.map(([k, v]) => (
+      <summary className="label-mono flex min-h-11 cursor-pointer select-none items-center text-muted">{S.voiceHelpTitle} ▾</summary>
+      <dl className="chunky mt-2 grid max-h-[40vh] grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 overflow-y-auto rounded-2xl bg-card p-3">
+        {S.voiceExamples.map(([k, v]) => (
           <div key={k} className="contents">
-            <dt className="text-muted">{k}</dt>
+            <dt className="label-mono pt-0.5 text-muted">{k}</dt>
             <dd>{v.includes('“') ? v : `“${v}”`}</dd>
           </div>
         ))}
       </dl>
-      <p className="mt-2 text-xs text-muted">Hindi (देवनागरी) mein bhi chalega: “जोक 3 का नाम ऑटो वाला रखो”. “Is joke” = jo joke abhi chal raha hai.</p>
+      <p className="mt-2 text-xs text-muted">{S.voiceHelpFoot}</p>
     </details>
   );
 }
