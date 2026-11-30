@@ -120,6 +120,11 @@ export const WAVEFORM = {
   floorPercentile: 0.1,
 } as const;
 
+/** Report playback: tapping a joke starts this long before its first laugh (never before the joke itself). */
+export const PLAYBACK = {
+  leadInSec: 8,
+} as const;
+
 /** §6 Step 6: spoken debrief */
 export const DEBRIEF = {
   maxSecAfterStop: 60,
