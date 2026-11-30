@@ -78,3 +78,15 @@ describe('ttsVoice', () => {
     expect(ttsVoice({ BODHAN_TTS_VOICE: 'suhani' })).toBe('Suhani');
   });
 });
+
+describe('separate TTS key', () => {
+  it('prefers BODHAN_TTS_API_KEY over BODHAN_API_KEY', async () => {
+    const { res, fetchFn } = await call({ BODHAN_API_KEY: 'stt', BODHAN_TTS_API_KEY: 'tts' }, wav());
+    expect(res.status).toBe(200);
+    const [, init] = fetchFn.mock.calls[0] as unknown as [string, RequestInit];
+    expect((init.headers as Record<string, string>).Authorization).toBe('Bearer tts');
+  });
+  it('works with only BODHAN_TTS_API_KEY', async () => {
+    expect((await call({ BODHAN_TTS_API_KEY: 'tts' }, wav())).res.status).toBe(200);
+  });
+});

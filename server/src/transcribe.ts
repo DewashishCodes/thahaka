@@ -66,7 +66,8 @@ export function transcribeRouter(env: NodeJS.ProcessEnv = process.env, fetchFn: 
       const wav = new Blob([new Uint8Array(req.file.buffer)], { type: 'audio/wav' });
       const result = await provider.transcribe(wav, { vocab: parseVocab(body.vocab) }, key, fetchFn);
       const out: TranscribeResponse = { text: result.text, provider: provider.name, ms: 0 };
-      const bodhanKey = env.BODHAN_API_KEY?.trim();
+      // Bodhan keys are scoped to one model: transliteration may have its own key.
+      const bodhanKey = env.BODHAN_TRANSLITERATE_API_KEY?.trim() || env.BODHAN_API_KEY?.trim();
       if (!result.roman && hasDevanagari(result.text) && env.TRANSLITERATE?.trim().toLowerCase() !== 'false' && bodhanKey) {
         // Best effort: the original script still displays if this fails.
         out.textRoman = await transliterateToRoman(result.text, bodhanKey, fetchFn).catch((e: Error) => {

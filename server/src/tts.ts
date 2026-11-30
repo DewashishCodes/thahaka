@@ -45,7 +45,8 @@ export async function bodhanSpeak(text: string, lang: string, voice: string, key
 export function ttsRouter(env: NodeJS.ProcessEnv = process.env, fetchFn: FetchFn = fetch): Router {
   const router = Router();
   router.post('/api/tts', express.json({ limit: '16kb' }), async (req, res) => {
-    const key = env.BODHAN_API_KEY?.trim();
+    // Bodhan keys are scoped to one model, so TTS has its own key; BODHAN_API_KEY works if it allows indic-speak.
+    const key = env.BODHAN_TTS_API_KEY?.trim() || env.BODHAN_API_KEY?.trim();
     if (!key || env.TTS_PROVIDER?.trim().toLowerCase() === 'browser') return void res.status(503).json({ error: 'key_not_set', provider: 'bodhan' });
     const parsed = TtsRequest.safeParse(req.body);
     if (!parsed.success) return void res.status(400).json({ error: 'bad_request', detail: parsed.error.issues[0]?.message });
