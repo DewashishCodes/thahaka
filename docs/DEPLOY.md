@@ -1,4 +1,8 @@
-# Deploying the live link (Render, free)
+# Deploying the live link
+
+> **Recommended: Cloudflare Workers, which never sleep.** Use the `deploy/cloudflare` branch and follow [`DEPLOY-CLOUDFLARE.md`](DEPLOY-CLOUDFLARE.md). Render (below) is the alternative.
+
+## Render
 
 **Not deployed yet.** These are the steps for the owner. Nothing here has been run.
 
