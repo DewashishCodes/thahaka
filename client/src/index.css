@@ -49,10 +49,6 @@ body {
   70% { transform: translate(-50%, -50%) scale(1.25); }
   100% { transform: translate(-50%, -50%) scale(1); }
 }
-@keyframes hb-scroll {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
 @keyframes hb-pulse {
   0%, 100% { box-shadow: 0 0 0 0 rgb(255 194 26 / 0.45); }
   60% { box-shadow: 0 0 0 8px rgb(255 194 26 / 0); }
@@ -72,7 +68,6 @@ body {
 }
 .hb-reveal { animation: hb-reveal 1.4s cubic-bezier(0.4, 0, 0.2, 1) both; }
 .hb-pin { animation: hb-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
-.hb-scroll { animation: hb-scroll 2.6s linear infinite; }
 .hb-pulse { animation: hb-pulse 1.4s ease-out infinite; }
 .hb-fill { transform-origin: left; animation: hb-fill 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 .hb-rise { animation: hb-rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
@@ -109,7 +104,8 @@ body {
 /* Graph and bar animations wait until their section has scrolled into view. */
 .reveal:not(.reveal-in) .hb-reveal,
 .reveal:not(.reveal-in) .hb-pin,
-.reveal:not(.reveal-in) .hb-fill { animation-play-state: paused; }
+.reveal:not(.reveal-in) .hb-fill,
+.reveal:not(.reveal-in) .wave-bar { animation-play-state: paused; }
 
 /* Hover lift for cards and big buttons. */
 .lift { transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.25s ease, border-color 0.25s ease; }
@@ -118,13 +114,14 @@ body {
 }
 .lift:active { transform: translateY(0) scale(0.99); }
 
-/* Loaders: a heartbeat line that keeps drawing itself, and shimmering skeleton blocks. */
-@keyframes hb-loop {
-  0% { stroke-dashoffset: 1; }
-  70% { stroke-dashoffset: 0; }
-  100% { stroke-dashoffset: -1; }
+/* Waveform bars grow out of the centre line, left to right. */
+@keyframes wave-grow {
+  from { transform: scaleY(0.08); opacity: 0.3; }
+  to { transform: scaleY(1); opacity: 1; }
 }
-.hb-loop { stroke-dasharray: 1; animation: hb-loop 2.2s ease-in-out infinite; }
+.wave-bar { animation: wave-grow 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+/* Loaders: shimmering skeleton blocks. */
 @keyframes shimmer {
   from { background-position: -200% 0; }
   to { background-position: 200% 0; }

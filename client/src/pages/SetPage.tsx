@@ -7,7 +7,7 @@ import { S } from '@thahaka/shared/strings';
 import type { Health } from '@thahaka/shared/types';
 import { initialSteps, retranscribe, runPipeline, type PipelineSteps } from '../analysis/pipeline';
 import { fixDuration } from '../audio/fixDuration';
-import { LaughHeartbeat } from '../components/LaughHeartbeat';
+import { SetWaveform } from '../components/SetWaveform';
 import { LiveWaveform } from '../components/Waveforms';
 import { JokeCard, PipelineProgress, ReportSkeleton, SummaryBar } from '../components/Report';
 import { Reveal } from '../components/Reveal';
@@ -206,11 +206,14 @@ export function SetPage() {
 
       {!running && laughs && jokes && summary && (
         <Reveal>
-        <LaughHeartbeat
+        <SetWaveform
           durationSec={analysis?.durationSec ?? set.durationSec}
           laughs={laughs}
           jokes={jokes}
           deadZones={summary.deadZones}
+          speech={segments}
+          peaks={analysis?.peaks}
+          peaksPerSec={analysis?.peaksPerSec}
           currentTime={audioUrl ? time : undefined}
           selected={currentJoke}
           onPick={pickJoke}
