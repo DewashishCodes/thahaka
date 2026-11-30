@@ -5,6 +5,7 @@ import type { SttProviderName, TranscribeError, TranscribeResponse } from '@thah
 import { bodhan, transliterateToRoman } from './stt/bodhan';
 import { groq } from './stt/groq';
 import { hasDevanagari, ProviderError, type FetchFn, type SttProvider } from './stt/provider';
+import { romanizeWithLlm } from './stt/romanize';
 import { sarvam } from './stt/sarvam';
 
 export const STT: Record<SttProviderName, SttProvider> = { bodhan, sarvam, groq };
@@ -68,12 +69,19 @@ export function transcribeRouter(env: NodeJS.ProcessEnv = process.env, fetchFn: 
       const out: TranscribeResponse = { text: result.text, provider: provider.name, ms: 0 };
       // Bodhan keys are scoped to one model: transliteration may have its own key.
       const bodhanKey = env.BODHAN_TRANSLITERATE_API_KEY?.trim() || env.BODHAN_API_KEY?.trim();
-      if (!result.roman && hasDevanagari(result.text) && env.TRANSLITERATE?.trim().toLowerCase() !== 'false' && bodhanKey) {
-        // Best effort: the original script still displays if this fails.
-        out.textRoman = await transliterateToRoman(result.text, bodhanKey, fetchFn).catch((e: Error) => {
-          console.warn(`Transliteration failed: ${e.message}`);
-          return undefined;
-        });
+      const groqKey = env.GROQ_API_KEY?.trim();
+      if (!result.roman && hasDevanagari(result.text) && env.TRANSLITERATE?.trim().toLowerCase() !== 'false') {
+        // Best effort, Bodhan first, then the Groq LLM; the original script still displays if both fail.
+        if (bodhanKey)
+          out.textRoman = await transliterateToRoman(result.text, bodhanKey, fetchFn).catch((e: Error) => {
+            console.warn(`Transliteration failed: ${e.message}`);
+            return undefined;
+          });
+        if (!out.textRoman && groqKey)
+          out.textRoman = await romanizeWithLlm(result.text, groqKey, env.LLM_MODEL?.trim() || undefined, fetchFn).catch((e: Error) => {
+            console.warn(`LLM romanization failed: ${e.message}`);
+            return undefined;
+          });
       }
       out.ms = Date.now() - t0;
       res.json(out);

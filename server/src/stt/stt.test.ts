@@ -154,6 +154,24 @@ describe('POST /api/transcribe', () => {
     expect(calls).toHaveLength(2);
   });
 
+  it('falls back to the Groq LLM for Roman when Bodhan transliteration fails', async () => {
+    const llm = json({ choices: [{ message: { content: JSON.stringify({ roman: 'paanch jokes ek laugh per minute' }) } }] });
+    const { fn, calls } = mockFetch(json({ text: 'पाँच जोक्स एक लाफ पर मिनट' }), json({ detail: 'Not Found' }, 404), llm);
+    const url = await serve({ BODHAN_API_KEY: 'bk', GROQ_API_KEY: 'gk' }, fn);
+    const body = (await (await post(url, { file: wav() })).json()) as Record<string, unknown>;
+    expect(body).toMatchObject({ text: 'पाँच जोक्स एक लाफ पर मिनट', textRoman: 'paanch jokes ek laugh per minute' });
+    expect(calls.map((c) => c.url)).toEqual([PROVIDERS.bodhan.sttUrl, PROVIDERS.bodhan.transliterateUrl, 'https://api.groq.com/openai/v1/chat/completions']);
+  });
+
+  it('keeps the original script when the LLM answer is still Devanagari', async () => {
+    const llm = json({ choices: [{ message: { content: JSON.stringify({ roman: 'नमस्ते' }) } }] });
+    const { fn } = mockFetch(json({ text: 'नमस्ते' }), json({}, 404), llm);
+    const url = await serve({ BODHAN_API_KEY: 'bk', GROQ_API_KEY: 'gk' }, fn);
+    const res = await post(url, { file: wav() });
+    expect(res.status).toBe(200);
+    expect(((await res.json()) as Record<string, unknown>).textRoman).toBeUndefined();
+  });
+
   it('skips transliteration when TRANSLITERATE=false', async () => {
     const { fn, calls } = mockFetch(json({ text: 'नमस्ते' }));
     const url = await serve({ BODHAN_API_KEY: 'bk', TRANSLITERATE: 'false' }, fn);
