@@ -1,0 +1,21 @@
+// Cloudflare Workers deployment (deploy/cloudflare branch only). The Docker image on main is the hackathon submission;
+// this is the always-on live link. Workers don't sleep. See docs/DEPLOY-CLOUDFLARE.md.
+{
+  "name": "thahaka",
+  "main": "server/src/worker.ts",
+  "compatibility_date": "2025-11-01",
+  "assets": {
+    "directory": "client/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "observability": { "enabled": true },
+  // Non-secret settings. Keys go in as secrets: npx wrangler secret put BODHAN_API_KEY (and the others).
+  "vars": {
+    "STT_PROVIDER": "bodhan",
+    "TTS_PROVIDER": "bodhan",
+    "TRANSLITERATE": "true",
+    "LLM_MODEL": "openai/gpt-oss-20b"
+  }
+}

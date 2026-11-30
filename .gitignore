@@ -13,3 +13,5 @@ scripts/e2e/profile-*/
 scripts/e2e/downloads/
 scripts/e2e/demo-out/
 scripts/e2e/labels.json
+.dev.vars
+.wrangler/
