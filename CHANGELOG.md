@@ -2,6 +2,30 @@
 
 All notable changes, one section per phase. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.0.0] — 2026-11-30
+
+The hackathon release: everything from phases 0–7, plus the final UI, the real demo set and the live link.
+Live: https://thahaka.dewashish-lambore.workers.dev · Video: https://youtu.be/BIru2LXQnxU · Run: `docker compose up --build`.
+
+### Added
+- **Set waveform** on the report (`shared/waveform.ts`): the recording as an audio waveform from its real peaks (or a stable stand-in), talking in ink, laughs in turmeric, dead air in tomato; legend, time range, playhead, joke pins. Replaces the heartbeat line.
+- **One stage view from 3-2-1 to STOP**: the countdown already shows the live room waveform, the meter and the stop ring filling to start.
+- **Stepped laugh meter**: 24 segments, Quiet / Chuckle / Laugh / Big! zones (`RECORDER.meterZones`), peak hold.
+- Audio bars for the analysis loader and the Home hero; live mic waveform and words as you speak in voice input.
+- **Demo set**: Pranit More's crowd-work clip, credited with a link to his channel (`build:demo --link-text/--link-url`). Laughs hand-marked because the clip is an edited upload; the card says so.
+- Tapping a joke starts `PLAYBACK.leadInSec` (8 s) before its first laugh, never before the joke.
+- **Live link on Cloudflare Workers** (`deploy/cloudflare` branch): static assets with SPA fallback, `/api/*` in a Worker sharing the Express handlers, keys as Worker secrets.
+- README rewrite: banner, Docker command up front, demo video, UI tour, architecture/pipeline/voice/offline/data/deploy diagrams, API reference.
+
+### Fixed
+- Demo audio couldn't seek on the live link (Cloudflare assets ignore Range requests): it now plays from an in-memory blob.
+- Compressed audio drew as a solid wall of bars: real peaks are scaled between the clip's floor and ceiling.
+- A long demo credit overflowed the Home card.
+
+### Verified
+- `docker compose up --build` from a fresh clone of `main` with no `.env` and every key empty: image 229 MB; health, `key_not_set` on every provider route, demo report, audio seek, room check → record → STOP → analysed report in headless Chrome, no page exceptions.
+- 249 unit tests, no network.
+
 ## [ui-heartbeat] — 2026-11-30
 
 ### Added

@@ -4,7 +4,8 @@
 
 <p align="center">
   <a href="https://thahaka.dewashish-lambore.workers.dev"><img alt="Live demo" src="https://img.shields.io/badge/live%20demo-thahaka.workers.dev-ffc21a?style=for-the-badge&labelColor=141414"></a>
-  <a href="#-quick-start"><img alt="docker compose up" src="https://img.shields.io/badge/docker%20compose-up-141414?style=for-the-badge&logo=docker&logoColor=white"></a>
+  <a href="#-run-it-one-command-no-keys"><img alt="docker compose up" src="https://img.shields.io/badge/docker%20compose-up-141414?style=for-the-badge&logo=docker&logoColor=white"></a>
+  <a href="https://youtu.be/BIru2LXQnxU"><img alt="Demo video" src="https://img.shields.io/badge/demo%20video-YouTube-ff0000?style=for-the-badge&logo=youtube&logoColor=white&labelColor=141414"></a>
   <a href="docs/Thahaka-pitch-deck.pdf"><img alt="Pitch deck" src="https://img.shields.io/badge/pitch%20deck-PDF-ee4b2b?style=for-the-badge&labelColor=141414"></a>
 </p>
 
@@ -19,6 +20,14 @@
   <img alt="Works with no keys" src="https://img.shields.io/badge/API%20keys-optional-7a4f00">
   <img alt="MIT" src="https://img.shields.io/badge/licence-MIT-lightgrey">
 </p>
+
+## 🐳 Run it: one command, no keys
+
+```bash
+git clone https://github.com/DewashishCodes/thahaka.git && cd thahaka && docker compose up --build
+```
+
+Then open **http://localhost:3000** in **Chrome**. No `.env` and no API keys needed: the demo set, laugh detection, joke split, scores, the spoken debrief and voice commands all work out of the box. Verified from a fresh clone with every key empty.
 
 <p align="center">
   <b>Press record and perform.</b> Thahaka listens to your set <i>and</i> the room, finds every laugh, splits the set into jokes,<br>
@@ -38,6 +47,8 @@
 
 ## Contents
 
+- [Run it with Docker](#-run-it-one-command-no-keys)
+- [Demo video](#-demo-video)
 - [The problem](#-the-problem)
 - [What it does, in one minute](#-what-it-does-in-one-minute)
 - [Quick start](#-quick-start)
@@ -57,6 +68,13 @@
 - [Docs](#-docs)
 
 ---
+
+## 🎬 Demo video
+
+<p align="center">
+  <a href="https://youtu.be/BIru2LXQnxU"><img src="https://img.youtube.com/vi/BIru2LXQnxU/maxresdefault.jpg" alt="Watch the Thahaka demo on YouTube" width="80%"></a><br>
+  <sub>▶ <a href="https://youtu.be/BIru2LXQnxU">Watch on YouTube</a></sub>
+</p>
 
 ## 🎤 The problem
 
@@ -563,6 +581,7 @@ To build a demo from your own **consented** recording:
 | [`docs/WALKTHROUGH.md`](docs/WALKTHROUGH.md) | What was built in each phase, how to see it, known limits |
 | [`docs/STATUS.md`](docs/STATUS.md) | Where things stand |
 | [`docs/DEPLOY.md`](docs/DEPLOY.md) | Deploying with Docker hosts |
+| [Demo video](https://youtu.be/BIru2LXQnxU) | The demo, on YouTube |
 | [`docs/Thahaka-pitch-deck.pdf`](docs/Thahaka-pitch-deck.pdf) | The pitch deck |
 | [`scripts/e2e/README.md`](scripts/e2e/README.md) | Browser end-to-end checks |
 

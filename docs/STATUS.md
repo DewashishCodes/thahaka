@@ -153,3 +153,9 @@ The live link should be deployed from the **`deploy/cloudflare`** branch to Clou
 - **Live:** https://thahaka.dewashish-lambore.workers.dev (Cloudflare Workers, deployed with `npx wrangler deploy` from `deploy/cloudflare`). `/api/health` → 200; pages, SPA fallback, YAMNet model and demo data serve.
 - Tags `phase-5`, `phase-6`, `phase-7` are now on GitHub. The repo is public.
 - Pushes to `deploy/cloudflare` do **not** auto-deploy (CLI deploy, no GitHub connection): redeploy with `npm run build -w client && npx wrangler deploy`.
+
+## Docker verified (Mon 30 Nov 2026, ~22:15 IST)
+
+Fresh `git clone` of `main` (16bf2d1), no `.env`, every key empty: `docker compose up --build` → image 229 MB, app on :3000.
+- `/api/health` all false; `/api/transcribe`, `/api/segment`, `/api/command`, `/api/tts` → 503 `key_not_set`; unknown `/api/*` → 404; SPA routes, demo JSON + audio, YAMNet model and `sw.js` serve.
+- Headless Chrome (fake mic): Home with 3 "key not set" chips and the demo card; demo report (6.0 laughs/min, best joke #4); demo audio seeks; a joke pin starts 8 s before its laugh; room check → START → countdown stage → recording with a live meter → STOP → own set analysed with the transcript showing "key not set". No page exceptions.
