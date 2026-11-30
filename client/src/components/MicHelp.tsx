@@ -28,7 +28,7 @@ export function MicHelp({ kind }: { kind: MicError }) {
       >
         {S.tryAgain}
       </button>
-      <Link to="/set/demo" className="text-center text-haldi underline">
+      <Link to="/set/demo" className="text-center text-ochre underline">
         {S.openDemo}
       </Link>
     </section>

@@ -33,7 +33,7 @@ export function VoiceInput({
   return (
     <div className="flex flex-col gap-2">
       {!supported && (
-        <p role="status" className="rounded-lg bg-haldi/15 px-3 py-2 text-sm text-haldi">
+        <p role="status" className="rounded-lg bg-haldi/15 px-3 py-2 text-sm text-ochre">
           {S.voiceNeedsChrome}
         </p>
       )}
@@ -55,7 +55,7 @@ export function VoiceInput({
             onKeyUp={(e) => (e.key === ' ' || e.key === 'Enter') && stop()}
             onContextMenu={(e) => e.preventDefault()}
             className={`flex min-h-14 flex-1 touch-none select-none items-center justify-center gap-2 rounded-2xl px-4 text-lg font-semibold transition disabled:opacity-50 ${
-              listening ? 'scale-[1.02] bg-dead text-white' : 'bg-panel text-neutral-100 ring-1 ring-line'
+              listening ? 'scale-[1.02] bg-dead text-white' : 'bg-panel text-ink ring-1 ring-line'
             }`}
           >
             <span aria-hidden>🎤</span> {listening ? S.listening : label}
@@ -81,7 +81,7 @@ export function VoiceInput({
             placeholder={placeholder}
             aria-label={placeholder}
             disabled={disabled}
-            className="min-h-12 flex-1 rounded-xl border border-line bg-ink px-3 text-base"
+            className="min-h-12 flex-1 rounded-xl border border-line bg-card px-3 text-base"
           />
           <button type="submit" disabled={disabled} className="min-h-12 rounded-xl bg-haldi px-4 font-semibold text-ink">
             {S.send}

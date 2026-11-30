@@ -38,7 +38,7 @@ export function SetInfoEditor({ set }: { set: ComedySet }) {
       ).map(([name, label, value]) => (
         <label key={name} className="flex flex-col gap-1">
           <span className="text-xs text-muted">{label}</span>
-          <input name={name} defaultValue={value} inputMode={name === 'crowd' ? 'numeric' : undefined} className="min-h-11 rounded-lg border border-line bg-ink px-2" />
+          <input name={name} defaultValue={value} inputMode={name === 'crowd' ? 'numeric' : undefined} className="min-h-11 rounded-lg border border-line bg-card px-2" />
         </label>
       ))}
       <div className="col-span-3 flex gap-2">

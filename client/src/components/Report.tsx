@@ -13,7 +13,7 @@ export function PipelineProgress({ steps, finished }: { steps: PipelineSteps; fi
       {(Object.keys(STEP_LABEL) as StepKey[]).map((k) => {
         const s = steps[k];
         const icon = { waiting: '○', running: '◌', done: '✓', skipped: '–', failed: '✗' }[s.state];
-        const color = { waiting: 'text-muted', running: 'text-haldi', done: 'text-ok', skipped: 'text-muted', failed: 'text-dead' }[s.state];
+        const color = { waiting: 'text-muted', running: 'text-ochre', done: 'text-ok', skipped: 'text-muted', failed: 'text-dead' }[s.state];
         return (
           <li key={k} className="flex flex-col gap-1">
             <span className={`flex items-center gap-2 ${s.state === 'waiting' ? 'text-muted' : ''}`}>
@@ -81,8 +81,8 @@ export function SummaryBar({ summary, crowdSize }: { summary: SetSummary; crowdS
 }
 
 const STRENGTH_STYLE: Record<Strength, string> = {
-  Chuckle: 'bg-line text-neutral-200',
-  Laugh: 'bg-haldi/20 text-haldi',
+  Chuckle: 'bg-line text-ink/80',
+  Laugh: 'bg-haldi/20 text-ochre',
   Big: 'bg-haldi text-ink',
 };
 
@@ -104,7 +104,7 @@ export function RoomRelativeHelp() {
         ?
       </button>
       {open && (
-        <span role="note" className="absolute left-0 top-6 z-10 block w-64 rounded-lg border border-line bg-ink p-3 text-xs leading-relaxed text-neutral-200 shadow-lg">
+        <span role="note" className="absolute left-0 top-6 z-10 block w-64 rounded-lg border border-line bg-card p-3 text-xs leading-relaxed text-ink/80 shadow-lg">
           <b className="mb-1 block">{S.badJokeOrBadRoom}</b>
           {S.roomRelativeHelp}
         </span>
@@ -140,7 +140,7 @@ export function JokeCard({
         </h3>
         <span className={`shrink-0 rounded px-2 py-0.5 text-xs font-bold ${STRENGTH_STYLE[score.strength]}`}>{S.strength[score.strength]}</span>
       </header>
-      {joke.punchlineText && <p className="mt-2 text-sm text-neutral-300">“{joke.punchlineText}”</p>}
+      {joke.punchlineText && <p className="mt-2 text-sm text-ink/80">“{joke.punchlineText}”</p>}
       <dl className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm">
         <div>
           <dt className="inline text-muted">Laugh </dt>
@@ -162,7 +162,7 @@ export function JokeCard({
         {lowConfidence && <LowConfidenceBadge />}
         {joke.isCrowdWork && <span className="rounded bg-line px-2 py-0.5">{S.crowdWork}</span>}
         {uncertain > 0 && (
-          <span className="rounded border border-dashed border-haldi/60 px-2 py-0.5 text-haldi">
+          <span className="rounded border border-dashed border-haldi/60 px-2 py-0.5 text-ochre">
             {uncertain} {S.uncertainLaughs}
           </span>
         )}

@@ -68,7 +68,7 @@ export function CompareProviders() {
       </p>
       <select
         aria-label="Set to compare"
-        className="rounded-lg border border-line bg-ink p-2 text-sm"
+        className="rounded-lg border border-line bg-card p-2 text-sm"
         value=""
         onChange={(e) => e.target.value && void run(e.target.value)}
       >

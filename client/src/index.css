@@ -1,14 +1,20 @@
 @import 'tailwindcss';
 
+/* Ink on paper, turmeric for highlights, tomato only for dead zones (round 3 "laugh heartbeat" direction). */
 @theme {
-  --color-ink: #0f0f10;
-  --color-panel: #1b1b1e;
-  --color-line: #2c2c31;
-  --color-muted: #9a9aa3;
-  --color-haldi: #f5b700;
-  --color-ok: #3ccf7a;
-  --color-dead: #e5484d;
-  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Noto Sans Devanagari', sans-serif;
+  --color-paper: #f6f3ec;
+  --color-card: #ffffff;
+  --color-ink: #141414;
+  --color-panel: #ffffff;
+  --color-line: #d9d3c4;
+  --color-muted: #5f594d;
+  --color-haldi: #ffc21a;
+  --color-ochre: #7a4f00;
+  --color-ok: #1f7a45;
+  --color-dead: #c2361b;
+  --color-tomato: #ee4b2b;
+  --font-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Noto Sans Devanagari', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
 }
 
 html,
@@ -18,12 +24,64 @@ body,
 }
 
 body {
-  @apply bg-ink text-neutral-100 antialiased;
+  @apply bg-paper text-ink antialiased;
 }
 
-/* Keyboard focus is always visible (a11y pass, Phase 6). */
+/* Bold, chunky surfaces: 2 px ink outline with a hard offset shadow. */
+@utility chunky {
+  border: 2px solid var(--color-ink);
+  box-shadow: 4px 4px 0 var(--color-ink);
+}
+
+@utility label-mono {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+@keyframes hb-reveal {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@keyframes hb-pop {
+  0% { transform: translate(-50%, -50%) scale(0); }
+  70% { transform: translate(-50%, -50%) scale(1.25); }
+  100% { transform: translate(-50%, -50%) scale(1); }
+}
+@keyframes hb-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes hb-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(255 194 26 / 0.8); }
+  60% { box-shadow: 0 0 0 12px rgb(255 194 26 / 0); }
+}
+@keyframes hb-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes hb-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes hb-stamp {
+  0% { opacity: 0; transform: rotate(-6deg) scale(1.7); }
+  60% { opacity: 1; transform: rotate(-6deg) scale(0.92); }
+  100% { opacity: 1; transform: rotate(-6deg) scale(1); }
+}
+.hb-reveal { animation: hb-reveal 1.8s cubic-bezier(0.5, 0, 0.2, 1) both; }
+.hb-pin { animation: hb-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.hb-scroll { animation: hb-scroll 2.6s linear infinite; }
+.hb-pulse { animation: hb-pulse 1.4s ease-out infinite; }
+.hb-fill { transform-origin: left; animation: hb-fill 0.9s cubic-bezier(0.34, 1.3, 0.64, 1) both; }
+.hb-rise { animation: hb-rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.hb-stamp { animation: hb-stamp 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+
+/* Keyboard focus is always visible. */
 :focus-visible {
-  outline: 2px solid var(--color-haldi);
+  outline: 3px solid var(--color-haldi);
   outline-offset: 2px;
 }
 

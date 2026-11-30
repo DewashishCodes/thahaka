@@ -10,7 +10,7 @@ export function Placeholder({ title, phase }: { title: string; phase?: number })
         {param && <span className="text-muted"> · {param}</span>}
       </h1>
       {phase !== undefined && <p className="mt-2 text-muted">Coming in Phase {phase}.</p>}
-      <Link to="/" className="mt-4 inline-block text-haldi underline">
+      <Link to="/" className="mt-4 inline-block text-ochre underline">
         ← Home
       </Link>
     </section>

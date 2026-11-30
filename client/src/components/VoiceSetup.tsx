@@ -67,7 +67,7 @@ export function VoiceSetup() {
         </p>
       )}
       {reply && (
-        <p aria-live="polite" className="text-sm font-medium text-haldi">
+        <p aria-live="polite" className="text-sm font-medium text-ochre">
           {reply}
         </p>
       )}
@@ -81,7 +81,7 @@ export function VoiceSetup() {
               inputMode={f.key === 'crowdSize' ? 'numeric' : undefined}
               placeholder="—"
               onBlur={(e) => e.target.value !== shown(f.key) && edit(f.key, e.target.value)}
-              className="min-h-11 rounded-lg border border-line bg-ink px-2"
+              className="min-h-11 rounded-lg border border-line bg-card px-2"
             />
           </label>
         ))}

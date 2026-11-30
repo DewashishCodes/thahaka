@@ -37,7 +37,7 @@ export function Transcript({
               setOriginal(false);
               onSelectWord(null);
             }}
-            className={`min-h-10 rounded-full border px-3 text-xs ${fixing ? 'border-haldi text-haldi' : 'border-line text-muted'}`}
+            className={`min-h-10 rounded-full border px-3 text-xs ${fixing ? 'border-haldi text-ochre' : 'border-line text-muted'}`}
             aria-pressed={fixing}
           >
             {S.wordFix}
@@ -55,7 +55,7 @@ export function Transcript({
         )}
         </div>
       </div>
-      {fixing && <p className="mb-2 text-xs text-haldi">Galat word pe tap karo, phir 🎤 pe bolo: “galat hai, … bola tha”.</p>}
+      {fixing && <p className="mb-2 text-xs text-ochre">Galat word pe tap karo, phir 🎤 pe bolo: “galat hai, … bola tha”.</p>}
       <ol className="flex flex-col gap-1">
         {segments.map((s) => {
           const active = currentTime !== undefined && currentTime >= s.start && currentTime < s.end;

@@ -21,12 +21,12 @@ export function SetCard({ set, badge, jokes }: { set: ComedySet; badge?: string;
     >
       <div className="flex items-center justify-between gap-2">
         <h3 className="font-semibold">{[set.venue, set.area].filter(Boolean).join(', ') || 'Untitled set'}</h3>
-        {badge && <span className="rounded bg-haldi/15 px-2 py-0.5 text-xs font-medium text-haldi">{badge}</span>}
+        {badge && <span className="rounded bg-haldi/15 px-2 py-0.5 text-xs font-medium text-ochre">{badge}</span>}
       </div>
       <p className="mt-1 text-sm text-muted">{facts.join(' · ')}</p>
       {(noisy || small || set.status === 'pending') && (
         <div className="mt-2 flex flex-wrap gap-1.5 text-xs">
-          {set.status === 'pending' && <span className="rounded bg-haldi/15 px-2 py-0.5 text-haldi">{navigator.onLine ? S.stepLaughs : S.processingWhenOnline}</span>}
+          {set.status === 'pending' && <span className="rounded bg-haldi/15 px-2 py-0.5 text-ochre">{navigator.onLine ? S.stepLaughs : S.processingWhenOnline}</span>}
           {noisy && <span className="rounded bg-dead/10 px-2 py-0.5 text-dead">{S.roomNoisy}</span>}
           {small && <span className="rounded bg-dead/10 px-2 py-0.5 text-dead">{S.lowConfidence}</span>}
         </div>

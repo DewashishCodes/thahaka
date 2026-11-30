@@ -155,7 +155,7 @@ function LaughsTab() {
         <label className="flex flex-col gap-1 text-sm">
           <span className="text-muted">…or pick a recorded set</span>
           <select
-            className="rounded-lg border border-line bg-ink p-2"
+            className="rounded-lg border border-line bg-card p-2"
             value=""
             onChange={(e) => e.target.value && void pickSet(e.target.value)}
           >
@@ -246,7 +246,7 @@ function LaughsTab() {
               <label key={s.key} className="flex flex-col text-sm">
                 <span className="flex justify-between text-muted">
                   {s.label}
-                  <b className="text-neutral-100">
+                  <b className="text-ink">
                     {String(params[s.key])}
                     {s.unit ?? ''}
                   </b>
@@ -264,7 +264,7 @@ function LaughsTab() {
             ))}
             <label className="flex flex-col text-sm">
               <span className="flex justify-between text-muted">
-                Room baseline <b className="text-neutral-100">{baseline.toFixed(1)} dBFS</b>
+                Room baseline <b className="text-ink">{baseline.toFixed(1)} dBFS</b>
               </span>
               <input
                 type="range"
@@ -348,7 +348,7 @@ function LaughsTab() {
             </ol>
             <details className="mt-3">
               <summary className="cursor-pointer text-muted">Config snippet (paste into shared/config.ts LAUGHS)</summary>
-              <pre className="mt-2 overflow-x-auto rounded bg-ink p-2 text-xs">{configSnippet}</pre>
+              <pre className="mt-2 overflow-x-auto rounded bg-card p-2 text-xs">{configSnippet}</pre>
             </details>
           </section>
         </>

@@ -112,7 +112,7 @@ export function SetPage() {
     return (
       <section className="py-12 text-center">
         <p className="text-muted">{S.setNotFound}</p>
-        <Link to="/" className="mt-4 inline-block text-haldi underline">
+        <Link to="/" className="mt-4 inline-block text-ochre underline">
           ← Home
         </Link>
       </section>
@@ -137,7 +137,7 @@ export function SetPage() {
         <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted">
           {new Date(set.createdAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}
           {Number.isFinite(set.roomBaselineDb) && <RoomChip baseline={set.roomBaselineDb} />}
-          {set.isDemo && demoMeta && <span className="rounded bg-haldi/15 px-2 py-0.5 text-xs font-medium text-haldi">{demoMeta.label}</span>}
+          {set.isDemo && demoMeta && <span className="rounded bg-haldi/15 px-2 py-0.5 text-xs font-medium text-ochre">{demoMeta.label}</span>}
           {summary?.lowConfidence && <LowConfidenceBadge />}
           <SetInfoEditor key={`${set.venue}|${set.area}|${set.crowdSize}`} set={set} />
         </div>
@@ -145,7 +145,7 @@ export function SetPage() {
 
       {waitingOffline && (
         <div role="status" className="rounded-xl border border-haldi/50 bg-haldi/10 p-4">
-          <p className="font-semibold text-haldi">{S.processingWhenOnline}</p>
+          <p className="font-semibold text-ochre">{S.processingWhenOnline}</p>
           <p className="mt-1 text-sm text-muted">{S.offlineSaved}</p>
         </div>
       )}

@@ -131,7 +131,7 @@ export function VoiceCommands({
   };
 
   return (
-    <section aria-label="Voice edits" className="sticky bottom-0 z-20 -mx-4 flex flex-col gap-2 border-t border-line bg-ink/95 px-4 pb-4 pt-3 backdrop-blur">
+    <section aria-label="Voice edits" className="sticky bottom-0 z-20 -mx-4 flex flex-col gap-2 border-t border-line bg-paper/95 px-4 pb-4 pt-3 backdrop-blur">
       <div aria-live="polite" className="flex flex-col gap-2">
         {toast && (
           <div role="status" className={`flex items-center justify-between gap-3 rounded-xl px-3 py-2 text-sm ${toast.error ? 'bg-dead/15 text-dead' : 'bg-ok/15 text-ok'}`}>
@@ -146,7 +146,7 @@ export function VoiceCommands({
                   timer.current = window.setTimeout(() => setToast(null), 2000);
                   onDone?.();
                 }}
-                className="min-h-10 shrink-0 rounded-lg bg-neutral-100 px-3 font-semibold text-ink"
+                className="min-h-10 shrink-0 rounded-lg bg-ink px-3 font-semibold text-paper"
               >
                 {S.undo}
               </button>
@@ -178,20 +178,20 @@ export function VoiceCommands({
             <p className="text-sm text-muted">{S.whichOne}</p>
             <div className="flex flex-wrap gap-2">
               {choices.map((c) => (
-                <button key={JSON.stringify(c)} type="button" onClick={() => handle(c)} className="min-h-11 flex-1 rounded-lg bg-ink px-3 text-left ring-1 ring-haldi/60">
+                <button key={JSON.stringify(c)} type="button" onClick={() => handle(c)} className="min-h-11 flex-1 rounded-lg bg-card px-3 text-left ring-1 ring-haldi/60">
                   {describeCommand(c)}
                 </button>
               ))}
             </div>
           </div>
         )}
-        {help && <p className="rounded-xl bg-panel px-3 py-2 text-sm text-haldi">{S.commandNotUnderstood}</p>}
+        {help && <p className="rounded-xl bg-panel px-3 py-2 text-sm text-ochre">{S.commandNotUnderstood}</p>}
         {heard && (
           <p className="text-xs text-muted">
             Suna: “{heard}” {busy && '· samajh rahe hain…'}
           </p>
         )}
-        {selectedWord && <p className="text-xs text-haldi">Word chuna: “{selectedWord.word}”. Ab bolo: “galat hai, … bola tha”.</p>}
+        {selectedWord && <p className="text-xs text-ochre">Word chuna: “{selectedWord.word}”. Ab bolo: “galat hai, … bola tha”.</p>}
       </div>
       <VoiceInput onText={(t) => void onText(t)} placeholder="Joke 3 ka naam auto wala rakho" disabled={busy} />
       <VoiceHelp />
