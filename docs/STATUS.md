@@ -143,3 +143,7 @@ Browser E2E checks: [`scripts/e2e/README.md`](../scripts/e2e/README.md) (`t14-vo
 6. Optional but strong: replace the "Sample data" demo with a consented real set (`npm run build:demo`).
 7. `git tag v1.0.0 && git push origin v1.0.0`, then **submit** and check it shows "verified".
 8. Message Bodhan support about `/transliterate` returning 404.
+
+## Live link: Cloudflare Workers (branch `deploy/cloudflare`)
+
+The live link should be deployed from the **`deploy/cloudflare`** branch to Cloudflare Workers, which never sleep (no Render cold starts). `main` stays the Docker submission. Steps: `docs/DEPLOY-CLOUDFLARE.md` on that branch (dashboard → Workers & Pages → Import a repository → production branch `deploy/cloudflare`, build `npm ci && npm run build -w client`, deploy `npx wrangler deploy`, then add the 4 keys as Secrets). Verified locally in Cloudflare's runtime with real Bodhan transcription and TTS.
