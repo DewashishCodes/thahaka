@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { isEmptySetup, mergeSetup, parseSetup, shortVenue } from './setupParser';
-import { setupConfirm } from './strings';
+import { setLocale, setupConfirm } from './strings';
 
 describe('parseSetup', () => {
   it('parses the PRD example with punctuation', () => {
@@ -58,9 +58,11 @@ describe('parseSetup', () => {
 });
 
 describe('confirmation', () => {
-  it('speaks the PRD line', () => {
+  it('speaks the PRD line in Hinglish', () => {
+    setLocale('hinglish');
     const s = parseSetup('Canvas Laugh Club, Bandra, around pandrah log, Hinglish set.');
     expect(setupConfirm(shortVenue(s.venue!), s.crowdSize, s.languages)).toBe('Canvas, 15 log, Hinglish. Phone ko stage ki taraf rakho.');
+    setLocale('en');
   });
   it('merges corrections', () => {
     const first = parseSetup('Canvas, Bandra, 15 log, Hinglish');

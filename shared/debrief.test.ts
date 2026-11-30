@@ -11,18 +11,18 @@ describe('debriefFor', () => {
       best: { index: 3, title: 'Mummy ko lagta hai', laughSec: 5.3, score: 9 },
       deadZones: [zone(30, 50), zone(125, 62)],
     });
-    expect(text).toBe('5 jokes, 2.4 laughs per minute. Sabse bada laugh: Mummy ko lagta hai, 5 seconds. Dead zone 2:05 pe, 62 seconds bina laugh.');
+    expect(text).toBe('5 jokes, 2.4 laughs per minute. Biggest laugh: Mummy ko lagta hai, 5 seconds. Dead zone at 2:05, 62 seconds without a laugh.');
   });
 
   it('says no dead zone', () => {
     expect(debriefFor({ jokeCount: 1, laughsPerMinute: 1, best: { index: 1, title: 'Auto wala', laughSec: 2, score: 2 }, deadZones: [] })).toMatch(
-      /Koi dead zone nahi, badhiya\.$/,
+      /No dead zones\. Nice\.$/,
     );
   });
 
   it('leaves out the best laugh when there were no laughs', () => {
     expect(debriefFor({ jokeCount: 0, laughsPerMinute: 0, best: null, deadZones: [zone(0, 90)] })).toBe(
-      '0 jokes, 0.0 laughs per minute. Dead zone 0:00 pe, 90 seconds bina laugh.',
+      '0 jokes, 0.0 laughs per minute. Dead zone at 0:00, 90 seconds without a laugh.',
     );
   });
 });
