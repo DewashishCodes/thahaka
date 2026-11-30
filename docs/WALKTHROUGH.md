@@ -429,8 +429,8 @@ Chosen by the owner from three design rounds (canvas: Round 3 "K · Laugh heartb
 
 | Provider | Real calls | What |
 |---|---|---|
-| Groq | **2** | `/api/command` once via curl and once through the browser UI; both parsed correctly (`tag {joke 3, keep}`) |
-| Bodhan | **5** | `indic-speak` TTS: 2 × **403** with the old key (it only allows `indic-transcribe`), then **1 × 200 with `BODHAN_TTS_API_KEY`** (24 kHz mono WAV, as expected). Transliteration with `BODHAN_TRANSLITERATE_API_KEY`: 2 × **404 Not Found** (`/transliterate` as documented, then `/v1/transliterate` as the one retry) → **unverified**; the app falls back to the original script |
+| Groq | **4** | `/api/command` ×2 (curl + UI, parsed correctly), `/api/segment` ×1 (valid split), Roman fallback ×1 (through the UI) |
+| Bodhan | **12** | (readiness check added: STT ×2 = 200, TTS ×3 = 200, transliterate ×2 = 404.) Earlier: | `indic-speak` TTS: 2 × **403** with the old key (it only allows `indic-transcribe`), then **1 × 200 with `BODHAN_TTS_API_KEY`** (24 kHz mono WAV, as expected). Transliteration with `BODHAN_TRANSLITERATE_API_KEY`: 2 × **404 Not Found** (`/transliterate` as documented, then `/v1/transliterate` as the one retry) → **unverified**; the app falls back to the original script |
 | Sarvam | **0** | No key. Supported but untested |
 
 Every unit test mocks `fetch`; no build, startup or watch script calls a provider.

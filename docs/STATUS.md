@@ -123,3 +123,23 @@ Browser E2E checks: [`scripts/e2e/README.md`](../scripts/e2e/README.md) (`t14-vo
 - **Transliteration is unverified:** with `BODHAN_TRANSLITERATE_API_KEY`, `POST https://api.bodhan.ai/transliterate` (exactly as the docs show) and `/v1/transliterate` both return **404 Not Found**. It looks like a Bodhan-side routing problem, not the key. Transcripts then stay in Devanagari (with the Original/Roman toggle hidden). Worth a message to Bodhan support; nothing to change in the app.
 - Bodhan calls this session: 5 in total (2 × 403 old key, 1 × 200 TTS, 2 × 404 transliterate).
 - App screens: `docs/screens/`.
+
+## Readiness check (Mon 30 Nov, ~03:45 IST)
+
+**End to end with real providers (verified this session):** Lab upload of a 2.7 s Hindi clip → laughs (YAMNet) → **Bodhan transcription** ("पाँच जोक्स एक लाफ पर मिनट") → **Roman via the Groq fallback** ("paanch jokes ek laf par minute"; Bodhan transliteration still 404s) → joke split → **debrief spoken in Bodhan's voice**. **Groq joke split** (`/api/segment`) and **Groq command parsing** (`/api/command`) verified with one call each. No browser errors.
+
+**With no keys (verified):** fresh Docker image from the final tree, no `.env`: app on :3000, demo report, PWA files; browser checks 20/20 (voice) and 7/7 (offline). 243 unit tests, every provider mocked. Secrets scan: 0 hits for key-shaped strings or any of the 4 keys in all history.
+
+**Fixed during this check:** Roman transcripts when Bodhan transliteration is down (Groq fallback); an AI split could pick a punchline after its own laugh.
+
+**Real API calls, whole session:** Groq 4 · Bodhan 12 (TTS: 2 × 403 old key, 4 × 200; STT: 2 × 200; transliterate: 4 × 404) · Sarvam 0.
+
+### Still needs a human (in order)
+1. **Push the tags** (§1 above: phase-5/6/7 exist only in the cloud container).
+2. **Real Chrome mic test** of voice setup + the 10 commands (headless Chrome can't do speech). Target ≥ 8/10.
+3. **Make the repo public** → **deploy to Render** (`docs/DEPLOY.md`, add `BODHAN_TTS_API_KEY` too) → **phone test over HTTPS**.
+4. **Friend test:** fresh clone + `docker compose up --build` on another machine.
+5. **Video** (`docs/VIDEO_SCRIPT.md`; say English lines or switch the app to Hinglish) and **deck PDF** (`docs/DECK.md`).
+6. Optional but strong: replace the "Sample data" demo with a consented real set (`npm run build:demo`).
+7. `git tag v1.0.0 && git push origin v1.0.0`, then **submit** and check it shows "verified".
+8. Message Bodhan support about `/transliterate` returning 404.
